@@ -1,136 +1,142 @@
-<h1 align="center">Mazer Dashboard</h1>
+# Tola: a jewellery back office built on Mazer
 
-![Mazer Screenshot](https://user-images.githubusercontent.com/45036724/167523601-9d20fb17-1989-488f-b619-cb53c0db8898.png)
+**Live:** https://tola-mazer.vercel.app  ·  **API index:** https://tola-mazer.vercel.app/api
+**Repo:** a fork of [zuramai/mazer](https://github.com/zuramai/mazer) (MIT), the Bootstrap 5 admin template.
 
-<p align="center">Mazer is an Admin Dashboard Template that can help you develop faster. Made with Bootstrap 5. No jQuery dependency.</p>
-<div align="center">
+This is my answer to the front-end skill assessment: take Mazer, adapt its UI and structure, and bind the components to external data (a `data.json` file and a REST API). The brief did not ship a layout or a data file, so I chose a domain and generated the data.
 
-[![All Contributors](https://img.shields.io/github/contributors/zuramai/mazer)](https://github.com/zuramai/mazer/graphs/contributors)
-![GitHub last commit](https://img.shields.io/github/last-commit/zuramai/mazer.svg)
-![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/zuramai/mazer)
-[![License](https://img.shields.io/github/license/zuramai/mazer.svg)](LICENSE)
+**Why jewellery.** KeshavSoft's own product list includes a Gold Estimation tool, and a jeweller's counter is a good test of data binding: prices move with a daily board rate, every bill has a visible build-up (metal, wastage, making, stones, hallmark, GST, old-gold exchange), and stock is weighed, not counted. "Tola" is the traditional Indian unit of gold weight (తులం in Telugu).
 
-</div>
+All people, the store (Kanaka Jewellers, Vijayawada) and transactions are fictional. Gold rates follow published Indian retail rates for 10 Dec 2026 (22K ₹12,025/g, 24K ₹13,118/g); the rest is a seeded simulation.
 
-<p align="center">
-	<a href="http://zuramai.github.io/mazer/demo">Demo Page</a>&nbsp;&nbsp;&nbsp;
-	<a href="http://zuramai.github.io/mazer/docs">Documentation Page</a>&nbsp;&nbsp;&nbsp;
-	<a href="https://github.com/zuramai/mazer/blob/main/README_INDONESIAN.md">Indonesian README</a>&nbsp;&nbsp;&nbsp;
-</p>
+---
 
+## What is in it
 
-## Installation
+| Page | What it does | Bound to |
+|---|---|---|
+| **Dashboard** (`/`) | Board-rate strip, five KPIs with change vs the previous period, sales chart with festival markers, category and purity mix, 22K rate chart, payment mix, team, custom orders in progress, gold out with artisans, low-stock list. Range: today / 7d / 30d / 90d / 12m. The title states the finding. | `GET /api/dashboard`, `GET /api/rates` (refreshes every 20 s) |
+| **Estimator** (`/estimator`) | Counter calculator with a live printable slip: net weight, wastage, making (per gram, percent or flat), stones, HUID fee, 3% GST, old-gold exchange with melting loss, discount, PAN and cash-limit warnings. Presets, rate lock, print, copy, save. | `GET /api/rates`, `POST /api/estimates` |
+| **Orders** (`/orders`) | 1,400+ invoices. Search by invoice, customer, phone digits, SKU or HUID; filter by period, status, channel and payment mode; sort; paginate. Opening a row re-prices the invoice from its stored line inputs and shows whether it matches the stored total. | `GET /api/orders`, `GET /api/orders/{id}` |
+| **Stock** (`/stock`) | Every tagged piece valued at the current board rate, with Mazer's bundled simple-datatables for search, sort and paging. Item drawer. | `GET /api/inventory`, `GET /api/inventory/{sku}` |
+| **Search** (Ctrl/Cmd + K) | Command palette across orders, customers and stock. | `GET /api/search` |
+| **404** | Branded. | n/a |
 
-### Using a ready-made built (recommended)
+Light and dark themes, both validated; layouts down to 375 px.
 
-Download the latest release from the [releases page](https://github.com/zuramai/mazer/releases "releases page").
-Open the index HTML file and explore the source code.
+---
 
-### Building yourself
+## Setup
 
-1. Clone the repository 
-```sh
-git clone https://github.com/zuramai/mazer
+```bash
+git clone https://github.com/luffy-taro-106/tola-mazer.git
+cd tola-mazer
+yarn install        # use yarn: the repo ships yarn.lock
+yarn dev            # http://localhost:5173, API included at /api
+yarn build          # static site in dist/
+yarn preview        # serves dist/ AND /api, like production
+yarn data           # regenerate data.json (SEED=7 yarn data for another store)
 ```
 
-2. Install dependencies
-```sh
-yarn install
-# OR
-npm install
+Needs Node 20.10 or newer. The `/api` routes run inside Vite's dev and preview servers (a small plugin in `vite.config.js`), so the API works locally exactly as it does on Vercel.
+
+**Deploy:** `vercel.json` sets the build and rewrites. Each file in `api/` becomes a serverless function; `dist/` is served as static files.
+
+---
+
+## How the data flows
+
+```
+data.json (generated)                          browser
+        │                                         │
+        ├──► api/*.js (Vercel functions) ◄── fetch('/api/…')  ── primary
+        │         │                               │
+        │         └── src/assets/js/tola/core ◄───┤
+        │              pricing · queries · live   │
+        └──► assets/static/data/data.json ◄── fallback: the same core runs in the browser
 ```
 
-3. Run it locally
-```sh
-npm run dev
+- **One query core, two runtimes.** `src/assets/js/tola/core/` is pure JavaScript with no DOM or Node APIs. The Vercel functions call it on the server; if `/api` is unreachable (a static host, an outage), `src/assets/js/tola/api.js` loads `data.json` and calls the same functions in the browser. Both paths give identical answers, and the **chip in the top bar** shows which one is live ("Live API" or "data.json"). Click it to retry the API. Add `?source=json` to any page to force the fallback.
+- **Fallback rules.** Network errors, timeouts (6 s), non-JSON 404s and 5xx fall back. A JSON error body (400 bad range, 422 invalid estimate) is a real answer and is shown, not retried.
+- **Dates never go stale.** `data.json` is a fixed year that ends on 11 Dec 2026. `core/dataset.js` shifts every date by whole days so the year always ends today (IST). Festival markers and invoice dates move with it.
+- **Everything is IST.** `core/time.js` does date arithmetic against the fixed +05:30 offset, so a viewer in London and a server in Virginia agree on what "today" is.
+- **A board rate that moves.** `core/live.js` models how a jeweller actually works: a morning board rate revised at 13:30 and 16:30, plus a spot price that ticks. The spot path is a deterministic random walk seeded by the date, so every client and server instance sees the same value at the same minute, without a database or websocket. It is a simulation and is labelled as such.
+- **Invoices re-price themselves.** Order lines store inputs (weights, VA, making, stones), not computed totals. `GET /api/orders/{id}` recomputes from those inputs at that day's rate and returns `reconciled: true` when it matches the stored payable. All 1,421 invoices reconcile.
+
+### Pricing logic (`core/pricing.js`, shared by generator, API and Estimator)
+
+```
+net weight   = gross weight − stone weight
+metal value  = net weight × rate for that purity (22K = 916, 18K = 750, 24K = 999)
+VA (wastage) = metal value × VA %
+making       = ₹/g × net weight  |  % of metal value  |  flat ₹
+hallmark     = ₹45 × pieces (gold only)
+taxable      = metal + VA + making + stones + hallmark − discount
+GST          = 3% of taxable
+payable      = round(taxable + GST − old gold)    // old gold = weight × purity rate × (1 − melting loss)
 ```
 
-4. Open `http://localhost:5173` in your browser
+Counter rules surfaced as warnings: PAN at ₹2,00,000 and above; no cash receipt of ₹2,00,000 or more (Income Tax Act s.269ST). Sources disagree on whether separately billed making charges attract 5% instead of 3%; I followed the position that the whole jewellery value is taxed at 3%, and the rate is a setting in `data.json`.
 
-### Building with Docker
+---
 
-- Clone the repository `git clone https://github.com/zuramai/mazer`
-- Make sure you have Docker installed and run:
-    - `docker build -t mazer-frontend .`
-    - `docker run -it -d -p 5173:80 --name mazer mazer-frontend`
-    - Open `http://localhost:5173`
-### Using CDN 
-Simple example using CDN from [jsdelivr.net](https://www.jsdelivr.com/).
+## API
 
-```html
-<!DOCTYPE html>
-<html lang="en">
+Base: `/api`. JSON only. CORS open. `GET` responses are cacheable at the edge for a few seconds; `POST` is `no-store`.
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Mazer Admin Dashboard</title>
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api` | Self-describing index |
+| GET | `/api/health` | Liveness and counts |
+| GET | `/api/store` | Store, settings, categories, staff, karigars |
+| GET | `/api/rates?history=90` | Board rate, spot, change vs yesterday's close, intraday points, optional daily history |
+| GET | `/api/dashboard?range=30d` | `today｜7d｜30d｜90d｜12m`. KPIs with previous period, series, mixes, lists |
+| GET | `/api/orders?q=&status=&channel=&mode=&category=&range=&from=&to=&sort=&page=&limit=` | Server-side filter, sort (`date｜payable｜invoiceValue｜netWt` + `:asc｜:desc`), pagination |
+| GET | `/api/orders/{id}` | One invoice, re-priced, with `reconciled` |
+| GET | `/api/inventory?q=&category=&karat=&status=&aged=&sort=&page=&limit=` | Valued at the current board rate; `limit=all` allowed |
+| GET | `/api/inventory/{sku}` | One item |
+| GET | `/api/search?q=` | Orders, customers, stock; at least 2 characters |
+| POST | `/api/estimates` | Validates and prices an estimate. **Stateless:** nothing is stored. The Estimator keeps saved estimates in `localStorage` |
 
-    <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/svg/favicon.svg" type="image/x-icon">
+Errors: `{ "error": "invalid_range", "message": "…", "details": […] }` with 400, 404, 405, 413, 422 or 500.
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app-dark.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/iconly.css">
-</head>
+## Data schema (`src/assets/static/data/data.json`)
 
-<body>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/initTheme.js"></script>
-    <!-- Start content here -->
+`meta` (asOf, schemaVersion) · `store` · `settings` (GST, hallmark fee, PAN and cash limits) · `categories` (with reorder levels) · `events`, `seasons` (festival and wedding calendar) · `rates.history[]` (daily k24/k22/k18/silverKg) · `staff` · `karigars` · `customers` · `inventory[]` · `orders[]` (lines of inputs, old gold, payment) · `estimates[]` · `jobs[]` (gold issued to and returned by artisans).
 
-    <!-- End content -->
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/components/dark.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+~1.3 MB, 181 KB gzipped. Regenerated byte-identically from a seed (`yarn data`).
 
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/js/app.js"></script>
+---
 
-    <!-- Need: Apexcharts -->
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/extensions/apexcharts/apexcharts.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/pages/dashboard.js"></script>
-</body>
+## What I changed in Mazer, and why
 
-</html>
-```
+Mazer's structure is kept: Vite + Nunjucks pages extending `layouts/master.html`, the sidebar driven by `sidebar-items.json`, SCSS variables as the theming mechanism, and the bundled libraries (Bootstrap 5.3, ApexCharts, simple-datatables, Toastify, perfect-scrollbar, bootstrap-icons).
 
-#### CDN Prefix
+| Upstream file | Change |
+|---|---|
+| `src/assets/scss/_variables.scss` | Added a brand block *before* Mazer's `!default` declarations: `$primary`, semantic colours, `$body-bg`, radii, input focus, sidebar colours, `$theme-colors-light`. Every Mazer component picks the brand up without markup changes. `$font-family-base` is now Anek Latin. |
+| `src/assets/scss/themes/dark/_variables-dark.scss` | Re-tuned dark theme: velvet-tinted ground instead of Mazer's blue-grey, gold links, borders, inputs, dropdowns, pagination. |
+| `src/assets/scss/components/_sidebar.scss` | Sidebar width is now `$sidebar-width`; icon and active-item colours use design tokens (two lines marked `// Tola:`). |
+| `src/assets/scss/layouts/main.scss`, `app.scss`, `_fonts.scss` | Width variable; imports for the new partials; fonts replaced (Nunito → Anek Latin variable, plus a 7 KB Telugu subset for the wordmark). |
+| `src/layouts/master.html`, `sidebar.html` | Top bar (store, clock, search, data-source chip), new brand mark, sidebar footer. The menu loop and the dark-mode toggle are Mazer's. |
+| `src/sidebar-items.json` | Four real routes, no placeholders. |
+| `src/assets/js/app.js`, `vite.config.js` | Dropped Feather icons and 30+ unused libraries from `modulesToCopy`; added a plugin that serves `/api` in dev and preview; removed the horizontal-menu variable. |
+| `package.json` | 35 dependencies removed, name/scripts updated. `dist` fell from 105 MB to 9 MB. |
+| **Removed** | 70 demo pages, four alternative layouts, page scripts, sample images, upstream workflows, Dockerfile, translated docs. |
+| **Added** | `src/assets/scss/tola/*` (tokens, shell, components), `src/assets/js/tola/**` (core, data layer, pages), `api/*`, `scripts/generate-data.mjs`, `vercel.json`. |
 
-You can use the url with a prefix like this:
-```
-https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo
-```
+## Design notes
 
-A simple example:
-```
-https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app.css
-```
+- **Idea:** the counter itself. A velvet display-tray rail, the board rate as a strip with BIS-style purity stamps, a perforated tear-off slip for estimates and invoices, gold used only for marks and figures on velvet (never as small text on white: it fails contrast, so gold text uses a darker ink).
+- **Type:** Anek Latin (OFL), one variable file with weight and width axes. Titles run wide, rate figures run condensed.
+- **Chart palette** (ruby, gold, sapphire, emerald) was run through a colour-vision and contrast validator in both themes; legends and direct labels carry identity so colour is never the only cue. Status colours always come with a word.
+- **Accessibility:** keyboard-reachable controls, visible focus, `aria-sort` on sortable headers, `role="alert"` on errors, a skip link, reduced-motion respected.
 
-## Community Mazer-based open sources
+## Verification
 
-- [CodeIgniter 4](https://github.com/irsyadulibad/mazer-codeigniter) by [@irsyadulibad](https://github.com/irsyadulibad)
-- [Laravel Mazer Starter](https://github.com/billalxcode/laravel-mazer-starter) by [@billalxcode](https://github.com/billalxcode)
-- [Nuxt](https://github.com/fzn0x/mazer-nuxt) by [@fzn0x](https://github.com/fzn0x)
-- [React JS Component Library](https://github.com/fachryansyah/react-mazer-ui) by [@fachryansyah](https://github.com/fachryansyah/)
-- [Adonisjs 5](https://github.com/afman42/mazer-adonisjs) by [@afman42](https://github.com/afman42/)
-- [Django](https://github.com/bimbims125/mazer-django) by [@bimbims125](https://github.com/bimbims125/)
-- [Flask](https://github.com/antheiz/mazer-flask) by [@antheiz](https://github.com/antheiz/)
-- [Symfony 6.3 (Mazer 2.1.0)](https://github.com/TheoD02/mazer-symfony-6.3/tree/mazer-2.1.0) by [@theod02](ttps://github.com/TheoD02)
-- [Spring-Thymeleaf](https://github.com/deyhay-enterprise/spring-project-mazer-template) by [@hi-rullah](https://github.com/hi-rullah)
-- [Ruby on Rails](https://github.com/noesya/mazer-rails) by [@noesya](https://github.com/noesya)
-- [Yii2](https://github.com/anovsiradj/yii2-theme-mazer) by [@anovsiradj](https://github.com/anovsiradj)
-- [Next JS](https://github.com/dipras/next-mazer) by [@dipras](https://github.com/dipras)
-- Did you make in another framework or tools? Open up Pull Requests and put yours here! 😃
+Done: production build passes from a clean install; every API endpoint exercised including 400, 404, 405 and 422 paths; 1,421 of 1,421 invoices reconcile; pages checked in the browser at ~1280 px (light and dark) and 375 px (dashboard and estimator) with no console errors and no horizontal scroll.
+Not done: no automated test suite, and I did not test in Safari or Firefox. The API is stateless by design, so there is no authentication and no persistence beyond the browser.
 
-## Contributing
+## Credits and licence
 
-Please follow [Contributing Guide](./CONTRIBUTING.md) before contributing.
-
-## License
-
-Mazer is under [MIT License](./LICENSE).
-
-## Author
-
-Mazer is created by <a href="https://saugi.me">Saugi</a>.
-
-## Sponsors
-
-![zuramai's sponsors](https://raw.githubusercontent.com/zuramai/static/main/sponsors.svg)
+MIT. Built on [Mazer](https://github.com/zuramai/mazer) © Saugi (MIT, see `LICENSE`). Typeface [Anek Latin](https://github.com/EkType/Anek) © The Anek Project Authors (SIL OFL 1.1, `src/assets/static/fonts/OFL-Anek.txt`).
