@@ -14,3 +14,6 @@ dist/*
 template.zip
 # Vercel
 .vercel
+
+# Private interview notes: keep local, never publish
+INTERVIEW.md
