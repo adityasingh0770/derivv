@@ -25,28 +25,8 @@ async function loadRates() {
     })
     const spot = r.change.spotK24
     $('#rateboard .rb-head').innerHTML = `<strong>Board rate</strong>
-      <span class="rb-state" data-s="${r.session === 'open' ? 'open' : 'closed'}">${SESSION[r.session]}</span>
-      ${r.session === 'open'
-        ? `<span>Set ${esc(r.board.revisedAt)}${r.board.nextRevision ? `, next ${esc(r.board.nextRevision)}` : ''}</span>
-      <span>Spot 24K ${int(r.spot.k24)} <span class="rb-delta ${spot.abs > 0 ? 'up' : spot.abs < 0 ? 'down' : ''}">(${signed(spot.abs, '', 0)})</span></span>`
-        : `<span>${r.session === 'pre_open' ? "Today's morning rate" : `Closing rate, set ${esc(r.board.revisedAt)}`}</span>`}`
+      <span class="rb-state" data-s="${r.session === 'open' ? 'open' : 'closed'}">${SESSION[r.session]}</span>`
   } catch (e) { /* board keeps its skeleton; the chip shows the source state */ }
-}
-
-// ------------------------------------------------------------------ headline
-function headline(d) {
-  const k = d.kpis
-  const sales = inrShort(k.sales.value)
-  const peak = [...d.series].sort((a, b) => b.sales - a.sales)[0]
-  const change = k.sales.changePct
-  let title
-  if (range === 'today') title = k.orders.value ? `${sales} sold so far today across ${k.orders.value} ${k.orders.value === 1 ? 'bill' : 'bills'}.` : 'No bills yet today.'
-  else if (change === null) title = `${sales} sold in ${RANGE_NAME[range]}.`
-  else title = `${sales} in sales over ${RANGE_NAME[range]}, ${change >= 0 ? 'up' : 'down'} ${Math.abs(change).toFixed(1)}% on ${PREV_NAME[range]}.`
-  $('#finding').textContent = title
-  const parts = []
-  if (peak?.sales && range !== 'today') parts.push(`Best ${peak.unit}: ${peak.unit === 'month' ? monthLabel(peak.key) : keyLabel(peak.key)} at ${inrShort(peak.sales)}${peak.events?.length ? `, around ${peak.events.join(' and ')}` : ''}.`)
-  $('#lede').textContent = parts.join(' ')
 }
 
 // ------------------------------------------------------------------ kpis
@@ -59,7 +39,6 @@ function kpis(d) {
     ['Bills', int(k.orders.value), k.orders, ''],
     ['Average bill', inrShort(k.avgTicket.value), k.avgTicket, ''],
     ['Gold sold', `${int(Math.round(k.goldGrams.value))}<small>g</small>`, k.goldGrams, ''],
-    ['Estimate to bill', k.conversion.value === null ? '–' : `${k.conversion.value}<small>%</small>`, k.conversion, 'pts'],
   ]
   swapFigures($('#kpis'), items.map(([label, fig, o, unit]) => `<div class="kpi"><div class="kpi-label">${label}</div><span class="kpi-fig figure-num tnum">${fig}</span><div class="kpi-delta ${cls(o)}">${o.changePct === null && label === 'Estimate to bill' ? `<span>${range === '12m' ? 'estimates kept 120 days' : 'no earlier period'}</span>` : delta(o, unit === 'pts' ? ' pts' : '%')}</div></div>`).join(''), '.kpi-fig')
 }
@@ -76,7 +55,7 @@ function salesChartRender(d) {
   const shown = cats.map((c, i) => (i % every === 0 ? c : '\u200b'.repeat(i + 1)))
   const ann = d.series.filter((b) => b.events?.length).map((b) => ({ x: shown[d.series.indexOf(b)], borderColor: t.line, strokeDashArray: 3, label: { text: b.events[0], orientation: 'horizontal', style: { color: t.ink2, background: t.surface, fontFamily: 'DM Sans Variable, DM Sans, sans-serif', fontSize: '11px', fontWeight: 500 }, borderColor: t.line, offsetY: -4 } }))
   const opts = {
-    chart: { type: 'bar', height: isNarrow() ? 240 : 300, toolbar: { show: false }, animations: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, speed: 400 }, fontFamily: 'DM Sans Variable, DM Sans, sans-serif', foreColor: t.ink2, background: 'transparent', accessibility: { enabled: true } },
+    chart: { type: 'bar', height: isNarrow() ? 240 : 300, toolbar: { show: false }, animations: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, easing: 'easeinout', speed: 650, animateGradually: { enabled: true, delay: 18 } }, fontFamily: 'DM Sans Variable, DM Sans, sans-serif', foreColor: t.ink2, background: 'transparent', accessibility: { enabled: true } },
     series: [{ name: 'Sales', data: d.series.map((b) => b.sales) }],
     colors: [t.c1],
     plotOptions: { bar: { columnWidth: d.series.length > 40 ? '72%' : '56%', borderRadius: 3, borderRadiusApplication: 'end' } },
@@ -105,7 +84,7 @@ function rateChartRender(d) {
   const lo = Math.min(...pts.map((p) => p.k22)), hi = Math.max(...pts.map((p) => p.k22))
   const pad = Math.max(50, (hi - lo) * 0.25)
   const opts = {
-    chart: { type: 'area', height: isNarrow() ? 200 : 240, toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false }, fontFamily: 'DM Sans Variable, DM Sans, sans-serif', foreColor: t.ink2, background: 'transparent' },
+    chart: { type: 'area', height: isNarrow() ? 200 : 240, toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, easing: 'easeinout', speed: 700 }, fontFamily: 'DM Sans Variable, DM Sans, sans-serif', foreColor: t.ink2, background: 'transparent' },
     series: [{ name: '22K ₹/g', data: pts.map((p) => p.k22) }],
     colors: [t.c2],
     stroke: { width: 2, curve: 'smooth' },
@@ -129,14 +108,10 @@ function lists(d) {
   const maxCat = Math.max(...d.categoryMix.map((c) => c.value), 1)
   $('#category-mix').innerHTML = barRows(d.categoryMix.filter((c) => c.value > 0), (c) => c.label, (c) => inrShort(c.value), (c) => (c.value / maxCat) * 100, (c) => `${c.share}%`) || '<li class="state-box">No sales in this period.</li>'
 
-  const colors = { '22K': 'var(--t-c1)', '18K': 'var(--t-c3)', '24K': 'var(--t-c2)', Silver: 'var(--t-c4)' }
-  const ks = d.karatMix.filter((k) => k.value > 0)
-  $('#karat-mix').innerHTML = ks.length ? `<div class="segbar" role="img" aria-label="Value by purity: ${ks.map((k) => `${k.key} ${k.share}%`).join(', ')}">${ks.map((k) => `<i style="flex:${k.value};background:${colors[k.key]}">${k.share >= 12 ? `${Math.round(k.share)}%` : ''}</i>`).join('')}</div><ul class="legend">${ks.map((k) => `<li><i style="background:${colors[k.key]}"></i>${k.key} <b>${k.share}%</b> · ${int(Math.round(k.grams))} g</li>`).join('')}</ul>` : ''
 
   const maxPay = Math.max(...d.paymentMix.map((p) => p.value), 1)
   $('#payment-mix').innerHTML = barRows(d.paymentMix, (p) => p.mode, (p) => inrShort(p.value), (p) => (p.value / maxPay) * 100, (p) => `${p.orders} bills`, 'var(--t-c3)') || '<li class="state-box">No payments yet.</li>'
 
-  $('#staff').innerHTML = d.staffBoard.map((s) => `<li class="person-row"><span class="avatar-i" aria-hidden="true">${esc(s.initials)}</span><span><span class="p-name">${esc(s.name)}</span><span class="p-sub d-block">${esc(s.role)} · ${s.orders} bills</span></span><span class="tnum fw-semibold">${inrShort(s.sales)}</span></li>`).join('') || '<li class="state-box">No sales yet.</li>'
 
   const tb = $('#open-orders tbody')
   tb.innerHTML = d.openOrders.length ? d.openOrders.slice(0, 7).map((o) => {
@@ -145,9 +120,6 @@ function lists(d) {
   }).join('') : '<tr><td colspan="5"><div class="state-box">No custom orders in progress.</div></td></tr>'
   tb.onclick = (e) => { const tr = e.target.closest('tr[data-id]'); if (tr && !e.target.closest('a')) location.href = `orders.html?open=${encodeURIComponent(tr.dataset.id)}` }
 
-  const out = d.karigars.reduce((a, k) => a + k.goldOut, 0)
-  $('#k-note').textContent = `${g1(out)} out in all`
-  $('#karigars').innerHTML = d.karigars.filter((k) => k.openJobs).map((k) => `<div class="karigar"><div><div class="k-name">${esc(k.name)}</div><div class="k-sub">${esc(k.craft)} · ${k.openJobs} ${k.openJobs === 1 ? 'job' : 'jobs'}${k.overdue ? ` · <span class="status overdue">${k.overdue} overdue</span>` : ''}</div>${k.lossPct !== null ? `<div class="k-sub">Average loss ${k.lossPct}%</div>` : ''}</div><div class="k-fig figure-num tnum">${g1(k.goldOut)}<small>${k.nextDue ? `next due ${dateShort(k.nextDue + 'T12:00:00+05:30')}` : ''}</small></div></div>`).join('') || '<div class="state-box">Nothing out with karigars.</div>'
 
   const low = d.lowStock
   $('#low-panel').hidden = !low.length
@@ -160,7 +132,7 @@ async function load() {
   document.querySelector('main').classList.add('is-loading')
   try {
     last = await get('dashboard', { range })
-    headline(last); kpis(last); lists(last); growBars()
+    kpis(last); lists(last); growBars()
     salesChartRender(last); rateChartRender(last)
   } catch (e) {
     errorBox($('#kpis'), e, load)

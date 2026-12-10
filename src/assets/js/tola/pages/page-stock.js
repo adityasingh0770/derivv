@@ -21,8 +21,7 @@ async function load() {
 function kpis() {
   const t = data.totals
   $('#stock-title').textContent = 'Stock'
-  $('#stock-lede').textContent = `${int(t.pieces)} pieces, ${inrShort(t.tagValue)} at tag value. ${g1(t.goldNetWt)} of gold (${g1(t.fineGold)} fine) valued at the ${data.board.revisedAt} board rate, 22K ${inr(data.board.k22)}/g.${t.aged ? ` ${t.aged} ${t.aged === 1 ? 'piece has' : 'pieces have'} sat for over six months.` : ''}`
-  const items = [['Pieces', int(t.pieces), ''], ['Gold on hand', `${int(Math.round(t.goldNetWt))}<small>g</small>`, `${g1(t.fineGold)} fine`], ['Metal value', inrShort(t.metalValue), 'at board rate'], ['Tag value', inrShort(t.tagValue), 'with VA, making, GST'], ['Over 6 months', int(t.aged), 'pieces to push']]
+  const items = [['Pieces', int(t.pieces), 'in stock'], ['Gold on hand', `${int(Math.round(t.goldNetWt))}<small>g</small>`, 'net weight'], ['Tag value', inrShort(t.tagValue), 'all pieces'], ['Over 6 months', int(t.aged), 'pieces']]
   swapFigures($('#stock-kpis'), items.map(([l, f, s]) => `<div class="kpi"><div class="kpi-label">${l}</div><span class="kpi-fig figure-num tnum">${f}</span><div class="kpi-delta"><span>${s}</span></div></div>`).join(''), '.kpi-fig')
 }
 let allFacets = null
@@ -34,12 +33,11 @@ function chips() {
 
 function mount() {
   table?.destroy()
-  $('#stock-mount').innerHTML = `<table class="tbl" id="stock-table"><thead><tr><th>SKU</th><th>Item</th><th>Purity</th><th class="num">Gross</th><th class="num">Net</th><th class="num">VA</th><th>Making</th><th>Tray</th><th class="num">Age</th><th>Status</th><th class="num">Tag value</th></tr></thead><tbody>${data.items.map((i) => `<tr>
+  $('#stock-mount').innerHTML = `<table class="tbl" id="stock-table"><thead><tr><th>SKU</th><th>Item</th><th>Purity</th><th class="num">Net</th><th class="num">Age</th><th>Status</th><th class="num">Tag value</th></tr></thead><tbody>${data.items.map((i) => `<tr>
     <td><button class="open-link" data-sku="${esc(i.sku)}">${esc(i.sku)}</button></td>
     <td>${esc(i.name)}${i.stoneDesc ? `<span class="sub">${esc(i.stoneDesc)}</span>` : ''}</td>
     <td data-order="${i.fineness}">${stamp(i)}</td>
-    <td class="num" data-order="${i.grossWt}">${grams(i.grossWt)}</td><td class="num" data-order="${i.netWt}">${grams(i.netWt)}</td>
-    <td class="num" data-order="${i.vaPct}">${i.vaPct}%</td><td class="nowrap">${makingText(i.making)}</td><td class="nowrap">${esc(i.tray)}</td>
+    <td class="num" data-order="${i.netWt}">${grams(i.netWt)}</td>
     <td class="num" data-order="${i.ageDays}">${i.ageDays} d</td><td><span class="status ${i.status}">${statusLabel[i.status]}</span></td>
     <td class="num fw-semibold" data-order="${i.tagValue}">${inr(i.tagValue)}</td></tr>`).join('')}</tbody></table>`
   table = new window.simpleDatatables.DataTable('#stock-table', { perPage: 15, perPageSelect: [15, 30, 50, 100], searchable: true, sortable: true, labels: { placeholder: 'Search this list', perPage: '{select} per page', noRows: 'No stock matches', info: 'Showing {start} to {end} of {rows} pieces' } })

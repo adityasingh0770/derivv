@@ -66,8 +66,10 @@ a { color: var(--t-ink); }
       span { margin-left: 10px; }
       &:hover { background: var(--t-hover); color: var(--t-ink); }
     }
+    .sidebar-link { position: relative; isolation: isolate; }
+    .nav-ind { position: absolute; inset: 0; z-index: -1; border-radius: 7px; background: var(--t-hover); }
     .sidebar-item.active > .sidebar-link {
-      background: var(--t-hover);
+      background: transparent;
       span { color: var(--t-ink); }
       i, svg { color: var(--t-accent); }
     }
@@ -88,7 +90,6 @@ a { color: var(--t-ink); }
   &:hover { color: var(--t-ink); }
   .brand-mark { width: 26px; height: 26px; flex: none; }
   .brand-word { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1; }
-  .brand-te { font-family: 'Tola Telugu', sans-serif; font-size: .8125rem; font-weight: 500; color: var(--t-ink-3); line-height: 1; margin-top: 3px; }
 }
 
 .sidebar-foot {
@@ -129,10 +130,9 @@ a { color: var(--t-ink); }
   border-bottom: 1px solid var(--t-line);
 
   .topbar-brand { display: none; }
-  .topbar-store { min-width: 0; font-size: .875rem; color: var(--t-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; strong { color: var(--t-ink); font-weight: 600; } }
-  .topbar-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .topbar-tools { flex: 1; display: flex; align-items: center; gap: 8px; }
+  .icon-btn { margin-left: auto; }
 }
-.topbar-clock { font-size: .8125rem; color: var(--t-ink-2); white-space: nowrap; margin-right: 6px; }
 
 .icon-btn {
   display: inline-grid;
@@ -162,7 +162,7 @@ a { color: var(--t-ink); }
   background: var(--t-surface);
   color: var(--t-ink-3);
   font-size: .875rem;
-  min-width: 15rem;
+  min-width: 18rem;
   &:hover { border-color: var(--t-ink-3); color: var(--t-ink-2); }
   .kbd { margin-left: auto; }
   .bi::before { vertical-align: 0 !important; }
@@ -180,33 +180,12 @@ a { color: var(--t-ink); }
   line-height: 1.5;
 }
 
-.source-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--t-ink-2);
-  font-size: .8125rem;
-  font-weight: 500;
-  white-space: nowrap;
-  &::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--t-ink-3); }
-  &[data-source="api"]::before { background: var(--t-good); }
-  &[data-source="json"]::before { background: var(--t-warn); }
-  &:hover { background: var(--t-hover); color: var(--t-ink); }
-}
 
 @media (max-width: 1199.98px) {
   .topbar .topbar-brand { display: inline-flex; }
-  .topbar .topbar-store { display: none; }
+  .topbar .topbar-tools { flex: 0 0 auto; margin-left: auto; }
+  .topbar .icon-btn { margin-left: 0; }
   .search-trigger { min-width: 0; width: 36px; padding: 0; justify-content: center; color: var(--t-ink-2); .search-label, .kbd { display: none; } }
-  .topbar-clock { display: none; }
-}
-@media (max-width: 575.98px) {
-  .source-chip { padding: 0 6px; .source-label { display: none; } }
 }
 
 // ---------------------------------------------------------------- bottom tab bar (phones and tablets)
@@ -241,6 +220,9 @@ a { color: var(--t-ink); }
       -webkit-tap-highlight-color: transparent;
       i { font-size: 1.25rem; line-height: 1; }
       .bi::before { vertical-align: 0 !important; }
+      position: relative;
+      .tab-ind { position: absolute; top: 6px; left: 50%; width: 52px; height: 30px; margin-left: -26px; border-radius: 15px; background: color-mix(in srgb, var(--t-accent) 11%, transparent); }
+      i, span { position: relative; }
       &[aria-current="page"] { color: var(--t-ink); i { color: var(--t-accent); } }
     }
   }

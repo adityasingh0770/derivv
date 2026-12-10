@@ -5,7 +5,7 @@
 
 This is my answer to the front-end skill assessment: take Mazer, adapt its UI and structure, and bind the components to external data (a `data.json` file and a REST API). The brief did not ship a layout or a data file, so I chose a domain and generated the data.
 
-**Why jewellery.** KeshavSoft's own product list includes a Gold Estimation tool, and a jeweller's counter is a good test of data binding: prices move with a daily board rate, every bill has a visible build-up (metal, wastage, making, stones, hallmark, GST, old-gold exchange), and stock is weighed, not counted. "Tola" is the traditional Indian unit of gold weight (తులం in Telugu).
+**Why jewellery.** KeshavSoft's own product list includes a Gold Estimation tool, and a jeweller's counter is a good test of data binding: prices move with a daily board rate, every bill has a visible build-up (metal, wastage, making, stones, hallmark, GST, old-gold exchange), and stock is weighed, not counted. "Tola" is the traditional Indian unit of gold weight.
 
 All people, the store (Kanaka Jewellers, Vijayawada) and transactions are fictional. Gold rates follow published Indian retail rates for 10 Dec 2026 (22K ₹12,025/g, 24K ₹13,118/g); the rest is a seeded simulation.
 
@@ -117,7 +117,7 @@ Mazer's structure is kept: Vite + Nunjucks pages extending `layouts/master.html`
 | `src/assets/scss/_variables.scss` | Added a brand block *before* Mazer's `!default` declarations: `$primary`, semantic colours, `$body-bg`, radii, input focus, sidebar colours, `$theme-colors-light`. Every Mazer component picks the brand up without markup changes. `$font-family-base` is now DM Sans. |
 | `src/assets/scss/themes/dark/_variables-dark.scss` | Re-tuned dark theme: neutral warm-grey ground instead of Mazer's blue-grey, borders, inputs, dropdowns, pagination. `app-dark.scss` re-imports the Tola partials so they win over Bootstrap's dark layer. |
 | `src/assets/scss/components/_sidebar.scss` | Sidebar width is now `$sidebar-width`; icon and active-item colours use design tokens (two lines marked `// Tola:`). |
-| `src/assets/scss/layouts/main.scss`, `app.scss`, `_fonts.scss` | Width variable; imports for the new partials; fonts replaced (Nunito → DM Sans variable, self-hosted, plus a 7 KB Telugu subset for the wordmark). |
+| `src/assets/scss/layouts/main.scss`, `app.scss`, `_fonts.scss` | Width variable; imports for the new partials; fonts replaced (Nunito → DM Sans variable, self-hosted). |
 | `src/layouts/master.html`, `sidebar.html` | Top bar (store, clock, search, data-source chip), new brand mark, sidebar footer. The menu loop and the dark-mode toggle are Mazer's. |
 | `src/sidebar-items.json` | Four real routes, no placeholders. |
 | `src/assets/js/app.js`, `vite.config.js` | Dropped Feather icons and 30+ unused libraries from `modulesToCopy`; added a plugin that serves `/api` in dev and preview; removed the horizontal-menu variable. |
@@ -140,4 +140,4 @@ Not done: no automated test suite, and I did not test in Safari or Firefox. The 
 
 ## Credits and licence
 
-MIT. Built on [Mazer](https://github.com/zuramai/mazer) © Saugi (MIT, see `LICENSE`). Typeface [DM Sans](https://github.com/googlefonts/dm-fonts) © The DM Sans Project Authors (SIL OFL 1.1). Telugu wordmark subset from [Anek Telugu](https://github.com/EkType/Anek) (SIL OFL 1.1, `src/assets/static/fonts/OFL-Anek.txt`).
+MIT. Built on [Mazer](https://github.com/zuramai/mazer) © Saugi (MIT, see `LICENSE`). Typeface [DM Sans](https://github.com/googlefonts/dm-fonts) © The DM Sans Project Authors (SIL OFL 1.1).

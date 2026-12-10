@@ -40,15 +40,15 @@ $spring: cubic-bezier(.3, 1.35, .45, 1);
 .flash-down { animation: t-flash-down 1.4s ease; }
 
 // live dot breathes
-.source-chip[data-source="api"]::before, .rb-state[data-s="open"]::before { animation: t-pulse 2.4s ease-out infinite; }
+.rb-state[data-s="open"]::before { animation: t-pulse 2.4s ease-out infinite; }
 
 // ---------------------------------------------------------------- touch feedback
-.btn, .chip, .seg button, .icon-btn, .search-trigger, .source-chip, .tabbar a, .sidebar-link, .page-link {
+.btn, .chip, .seg button, .icon-btn, .search-trigger, .tabbar a, .sidebar-link, .page-link {
   transition-property: transform, background-color, color, border-color, box-shadow, opacity;
   transition-duration: .16s;
   transition-timing-function: ease;
 }
-.btn:active, .chip:active, .seg button:active, .icon-btn:active, .search-trigger:active, .source-chip:active, .page-link:active { transform: scale(.96); }
+.btn:active, .chip:active, .seg button:active, .icon-btn:active, .search-trigger:active, .page-link:active { transform: scale(.96); }
 .tabbar a:active i { transform: scale(.85); }
 .tabbar a i { transition: transform .15s ease; display: inline-block; }
 .tabbar a[aria-current="page"] i { animation: t-pop .45s .15s $spring both; }
@@ -150,7 +150,56 @@ $spring: cubic-bezier(.3, 1.35, .45, 1);
 }
 .t-toast:hover .t-toast-bar, .t-toast:focus-within .t-toast-bar { animation-play-state: paused; }
 
+// ---------------------------------------------------------------- page-to-page transitions
+// Chrome and Edge morph between pages: the shell stays put, the active
+// nav pill slides to the new item and the content cross-fades.
+@view-transition { navigation: auto; }
+#sidebar { view-transition-name: sidebar; }
+.topbar { view-transition-name: topbar; }
+.tabbar { view-transition-name: tabbar; }
+.nav-ind { view-transition-name: nav-ind; }
+.tab-ind { view-transition-name: tab-ind; }
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, 1.15, .4, 1); }
+::view-transition-old(root) { animation: t-vt-out .16s ease both; }
+::view-transition-new(root) { animation: t-vt-in .32s .06s ease both; }
+@keyframes t-vt-out { to { opacity: 0; } }
+@keyframes t-vt-in { from { opacity: 0; } }
+
+// theme switch: one circular wipe over the whole page (started in ui.js)
+html.vt-theme #sidebar, html.vt-theme .topbar, html.vt-theme .tabbar, html.vt-theme .nav-ind, html.vt-theme .tab-ind { view-transition-name: none; }
+html.vt-theme::view-transition-old(root), html.vt-theme::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+// ---------------------------------------------------------------- scroll reveal
+.rv { opacity: 0; transform: translateY(22px) scale(.985); }
+.rv.rv-in { opacity: 1; transform: none; transition: opacity .6s ease, transform .75s var(--t-ease), border-color .2s; }
+
+// ---------------------------------------------------------------- logo: the scale beam settles, and swings on hover
+@keyframes t-balance { 0% { transform: rotate(-14deg); } 35% { transform: rotate(9deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
+@keyframes t-balance-hover { 0% { transform: rotate(0); } 30% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 85% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
+.brand-mark .bm-beam { transform-box: view-box; transform-origin: 16px 10.5px; animation: t-balance 1.3s .2s cubic-bezier(.3, .7, .4, 1) both; }
+.brand:hover .brand-mark .bm-beam { animation: t-balance-hover .9s ease; }
+.brand-mark { transition: transform .3s $spring, filter .3s; }
+.brand:hover .brand-mark { transform: scale(1.06); filter: drop-shadow(0 3px 8px rgba(168, 122, 29, .35)); }
+
+// ---------------------------------------------------------------- hover polish
+.panel { transition: border-color .25s, box-shadow .25s; }
+@media (hover: hover) {
+  .panel:hover { border-color: var(--t-line-strong); }
+  .bar-row { transition: transform .2s var(--t-ease); }
+  .bar-row:hover { transform: translateX(3px); }
+  .bar-row:hover .bar-fill { filter: brightness(1.12) saturate(1.1); }
+  .chip:hover { transform: translateY(-1px); }
+  .search-trigger:hover .bi-search { transform: rotate(-12deg) scale(1.1); }
+  .icon-btn:hover .bi { transform: rotate(-20deg); }
+}
+.bar-fill { transition: width .8s var(--t-ease), filter .2s; }
+.search-trigger .bi-search, .icon-btn .bi { transition: transform .3s $spring; display: inline-block; }
+.panel-note[href] { background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size .25s ease, color .2s; text-decoration: none; }
+.panel-note[href]:hover { background-size: 100% 1px; }
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .rv { opacity: 1; transform: none; }
   // keep the countdown working so toasts still close on their own
   .t-toast .t-toast-bar { animation-duration: var(--d, 3600ms) !important; }
 }

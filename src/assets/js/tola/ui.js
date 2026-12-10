@@ -1,5 +1,5 @@
-import { esc, clockLabel } from './format.js'
-import { get, onSource, getSource, retryApi } from './api.js'
+import { esc } from './format.js'
+import { get } from './api.js'
 import { debounce } from './format.js'
 
 export const $ = (sel, root = document) => root.querySelector(sel)
@@ -143,12 +143,8 @@ export function errorBox(el, err, retry) {
   if (retry) el.querySelector('[data-retry]').addEventListener('click', retry)
 }
 
-// ------------------------------------------------------------- shell: clock, store, source chip
+// ------------------------------------------------------------- shell: store name, theme
 function initShell() {
-  const clock = $('[data-clock]')
-  const tick = () => { if (clock) clock.textContent = clockLabel() }
-  tick(); setInterval(tick, 20000)
-
   const mac = /Mac|iPhone|iPad/.test(navigator.platform)
   const kbd = $('[data-kbd]'); if (kbd) kbd.textContent = mac ? '⌘ K' : 'Ctrl K'
 
@@ -157,27 +153,31 @@ function initShell() {
     $$('[data-store-branch]').forEach((el) => { el.textContent = s.store.branch })
   }).catch(() => {})
 
-  const chip = $('[data-source-chip]'), label = $('[data-source-label]')
-  onSource((s) => {
-    chip.dataset.source = s
-    label.textContent = s === 'api' ? 'Live' : s === 'json' ? 'Offline copy' : 'Connecting'
-    chip.title = s === 'api' ? 'Data comes from the REST API (/api). Click to re-check.' : s === 'json' ? 'The API is not reachable here, so the page reads data.json directly. Click to retry the API.' : ''
-  })
-  chip.addEventListener('click', async () => {
-    const s = await retryApi()
-    toast(s === 'api' ? 'Connected. Showing live data.' : 'Server not reachable. Showing the saved copy.', { type: s === 'api' ? 'success' : 'warn' })
-  })
-  $('[data-theme-toggle]')?.addEventListener('click', () => {
+  $('[data-theme-toggle]')?.addEventListener('click', (ev) => {
     const root = document.documentElement
     const next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark'
-    root.classList.add('theme-anim')
-    root.setAttribute('data-bs-theme', next)
-    setTimeout(() => root.classList.remove('theme-anim'), 450)
-    try { localStorage.setItem('theme', next) } catch { /* storage blocked */ }
+    const apply = () => {
+      root.setAttribute('data-bs-theme', next)
+      try { localStorage.setItem('theme', next) } catch { /* storage blocked */ }
+    }
+    if (!document.startViewTransition || reducedMotion()) {
+      root.classList.add('theme-anim'); apply()
+      setTimeout(() => root.classList.remove('theme-anim'), 450)
+      return
+    }
+    // New theme spreads out in a circle from the toggle button.
+    const r = ev.currentTarget.getBoundingClientRect()
+    const x = r.left + r.width / 2, y = r.top + r.height / 2
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+    root.classList.add('vt-theme')
+    const t = document.startViewTransition(apply)
+    t.ready.then(() => root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 600, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' },
+    )).catch(() => {})
+    t.finished.finally(() => root.classList.remove('vt-theme'))
   })
 
-  // Prime the source chip even on pages whose first call is slow.
-  get('rates').catch(() => {})
 }
 
 // ------------------------------------------------------------- command palette
@@ -226,6 +226,29 @@ function initPalette() {
   document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open() } })
 }
 
+// ------------------------------------------------------------- scroll reveal
+// Sections below the fold fade up as they scroll into view.
+function initReveal() {
+  if (reducedMotion() || !('IntersectionObserver' in window)) return
+  const io = new IntersectionObserver((entries) => {
+    let n = 0
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return
+      const el = e.target
+      el.style.transitionDelay = `${n++ * 80}ms`
+      el.classList.add('rv-in')
+      io.unobserve(el)
+      setTimeout(() => { el.style.transitionDelay = '' }, 1000)
+    })
+  }, { rootMargin: '0px 0px -6% 0px' })
+  $$('#content .panel, #content .kpis, #content .rateboard').forEach((el) => {
+    if (el.closest('.offcanvas') || el.getBoundingClientRect().top < innerHeight) return
+    el.classList.add('rv')
+    io.observe(el)
+  })
+}
+
 initShell()
 initPalette()
 initSegs()
+initReveal()

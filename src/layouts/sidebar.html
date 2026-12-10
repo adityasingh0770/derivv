@@ -1,8 +1,8 @@
 <div class="sidebar-wrapper active">
     <div class="sidebar-header">
         <a href="index.html" class="brand" aria-label="Tola home">
-            {% include "src/partials/brand-mark.html" %}
-            <span><span class="brand-word d-block">Tola</span><span class="brand-te d-block" lang="te">తులం</span></span>
+            {% set markId = "tola-g-side" %}{% include "src/partials/brand-mark.html" %}
+            <span class="brand-word">Tola</span>
         </a>
     </div>
     <div class="sidebar-menu">
@@ -10,7 +10,7 @@
             <li class="sidebar-title">{{sidebarItem.name}}</li>
             {% else %}
             <li class="sidebar-item {{ 'active' if sidebarItem.url == filename }}">
-                <a href="{{ sidebarItem.url }}" class="sidebar-link"{% if sidebarItem.url == filename %} aria-current="page"{% endif %}>
+                <a href="{{ sidebarItem.url }}" class="sidebar-link"{% if sidebarItem.url == filename %} aria-current="page"{% endif %}>{% if sidebarItem.url == filename %}<span class="nav-ind" aria-hidden="true"></span>{% endif %}
                     <i class="bi bi-{{ sidebarItem.icon }}"></i>
                     <span>{{ sidebarItem.name }}</span>
                 </a>

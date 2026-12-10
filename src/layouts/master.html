@@ -11,8 +11,7 @@
     <link rel="stylesheet" href="assets/scss/app.scss">
     <link rel="stylesheet" href="assets/scss/themes/dark/app-dark.scss">
     {% block styles %}{% endblock %}
-    <link rel="shortcut icon" href="assets/static/images/logo/favicon.svg" type="image/x-icon">
-    <link rel="shortcut icon" href="assets/static/images/logo/favicon.png" type="image/png">
+    <link rel="icon" href="assets/static/images/logo/favicon.svg" type="image/svg+xml">
 </head>
 
 <body>
@@ -24,15 +23,10 @@
         </div>
         <div id="main">
             <header class="topbar">
-                <a href="index.html" class="brand topbar-brand" aria-label="Tola home">{% include "src/partials/brand-mark.html" %}<span class="brand-word">Tola</span></a>
-                <div class="topbar-store"><strong data-store-name>Kanaka Jewellers</strong> · <span data-store-branch>Vijayawada</span></div>
+                <a href="index.html" class="brand topbar-brand" aria-label="Tola home">{% set markId = "tola-g-top" %}{% include "src/partials/brand-mark.html" %}<span class="brand-word">Tola</span></a>
                 <div class="topbar-tools">
-                    <span class="topbar-clock tnum" data-clock></span>
                     <button type="button" class="search-trigger" data-open-search aria-label="Search orders, customers and stock">
                         <i class="bi bi-search"></i><span class="search-label">Search</span><span class="kbd" data-kbd>Ctrl K</span>
-                    </button>
-                    <button type="button" class="source-chip" data-source-chip data-source="unknown" title="Where this page gets its data">
-                        <span class="source-label" data-source-label>Connecting</span>
                     </button>
                     <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch light or dark theme"><i class="bi bi-moon"></i><i class="bi bi-sun"></i></button>
                 </div>
@@ -40,11 +34,10 @@
             <main id="content">
                 {% block content %}{% endblock %}
             </main>
-            {% include '../partials/footer.html' %}
         </div>
     </div>
     <nav class="tabbar" aria-label="Sections">{% for item in sidebarItems %}{% if not item.isTitle %}
-        <a href="{{ item.url }}"{% if item.url == filename %} aria-current="page"{% endif %}><i class="bi bi-{{ item.icon }}"></i><span>{{ item.short or item.name }}</span></a>{% endif %}{% endfor %}
+        <a href="{{ item.url }}"{% if item.url == filename %} aria-current="page"{% endif %}>{% if item.url == filename %}<span class="tab-ind" aria-hidden="true"></span>{% endif %}<i class="bi bi-{{ item.icon }}"></i><span>{{ item.short or item.name }}</span></a>{% endif %}{% endfor %}
     </nav>
     <script src="assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js"></script>
 
