@@ -3,12 +3,12 @@
         left: 0;
     }
     & ~ #main {
-        margin-left: 300px;
+        margin-left: $sidebar-width;
     }
 }
 @mixin sidebar-inactive {
     .sidebar-wrapper {
-        left: -300px;
+        left: -$sidebar-width;
     }
     & ~ #main {
         margin-left: 0;
@@ -34,7 +34,7 @@
     
 }
 .sidebar-wrapper {
-    width: 300px;
+    width: $sidebar-width;
     height: 100vh;
     position: fixed;
     top: 0;
@@ -195,7 +195,7 @@
 @media screen and (max-width: 1199px) {
     .sidebar-wrapper {
         position: fixed;
-        left: -300px;
+        left: -$sidebar-width;
         .sidebar-toggler.x  {
             display:block;
         }

@@ -7,7 +7,8 @@
     "build": "vite build && npm run prettify",
     "watch": "vite build --watch",
     "prettify": "prettier --write 'dist/*.html'",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "data": "node scripts/generate-data.mjs"
   },
   "author": "luffy-taro-106 (built on Mazer by zuramai)",
   "license": "MIT",
@@ -36,5 +37,8 @@
     "vite": "5.0.2",
     "vite-plugin-nunjucks": "^0.2.0",
     "vite-plugin-static-copy": "^0.13.1"
+  },
+  "engines": {
+    "node": ">=20.10"
   }
 }

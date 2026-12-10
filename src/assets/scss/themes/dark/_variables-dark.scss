@@ -2,14 +2,34 @@
 
 $dark-mode: true;
 
+// Tola, night: the velvet tray itself becomes the ground and gold glows on it.
+$tola-tray:        #140A0D;
+$tola-tray-raised: #1D1014;
+$tola-tray-line:   #36232A;
+$tola-tray-ink:    #F4ECEA;
+$tola-tray-ink-2:  #BFA9AD;
+
+$primary: #A8324D;  // velvet lifted so white text and the dark ground both read
+$theme-colors: (
+  "primary":    $primary,
+  "secondary":  #8E777D,
+  "success":    #2E9E6A,
+  "info":       #4F78CF,
+  "warning":    #C9912F,
+  "danger":     #D9533A,
+  "light":      #3A2830,
+  "dark":       #0E0609
+);
+$theme-colors-rgb: map-loop($theme-colors, to-rgb, "$value");
+
 $theme-colors-light: (
-  'primary': tint-color($primary, 25%),
-  'secondary': tint-color($secondary, 25%),
-  'success': tint-color($success, 25%),
-  'danger': tint-color($danger, 35%),
-  'warning': tint-color($warning, 25%),
-  'info': tint-color($info, 25%),
-  'dark': #666
+  'primary':   #3A1620,
+  'secondary': #2A1B20,
+  'success':   #12301F,
+  'danger':    #3A1712,
+  'warning':   #33250F,
+  'info':      #172340,
+  'dark':      #2A1B20
 );
 
 $alert-colors: (
@@ -110,40 +130,48 @@ $accordion-button-active-icon-dark:  url("data:image/svg+xml,<svg xmlns='http://
 // scss-docs-end sass-dark-mode-vars
 
 
-$sidebar-bg:                #1e1e2d;
-$sidebar-link-color:        #9899ac;
-$sidebar-link-hover-bg:         #282839;
+$sidebar-bg:                #0E0609;
+$sidebar-link-color:        #E6D3D7;
+$sidebar-link-hover-bg:         rgba(255, 255, 255, .06);
 $sidebar-link-hover-color:      #fff;
 $sidebar-submenu-color:         $sidebar-link-color;
 $sidebar-submenu-hover-color:   $white;
 
-$card-box-shadow:                   -8px 12px 18px 0 rgba(25,42,70,.13);
+$card-box-shadow:                   none;
 
 // Body
-$body-bg:                   #151521;
-$body-color:                #c2c2d9;
+$body-bg:                   $tola-tray;
+$body-color:                #D9C9CC;
 
 // Pages
-$page-auth-bg:          #151521;
-$page-auth-right-bg:    linear-gradient(90deg, #151521, #151521) !default;
+$page-auth-bg:          $tola-tray;
+$page-auth-right-bg:    $tola-tray !default;
 $page-error-bg:         $body-bg;
 
 
-$link-color:                              $primary;
+$link-color:                              #E2B457; // gold reads on the tray; rose would not
 $link-shade-percentage:                   -20%;
 $link-hover-color:                        shift-color($link-color, $link-shade-percentage);
 
-$component-active-color:      #9899ac;
+$component-active-color:      #FFFFFF;
 $component-active-bg:         $primary;
 
-$headings-color:              #fff;
-$text-muted:                  #7c8db5;
+$headings-color:              $tola-tray-ink;
+$body-secondary-color:        $tola-tray-ink-2;
+$body-emphasis-color:         $tola-tray-ink;
+$border-color:                $tola-tray-line;
+$card-border-color:           $tola-tray-line;
+$dropdown-border-color:       $tola-tray-line;
+$modal-content-border-color:  $tola-tray-line;
+$offcanvas-border-color:      $tola-tray-line;
+$form-check-input-checked-bg-color: $primary;
+$text-muted:                  $tola-tray-ink-2;
 $mark-bg:                     #fcf8e3;
 
 $table-color:                 $body-color;
-$table-border-color:          rgb(63, 63, 63);
+$table-border-color:          $tola-tray-line;
 $table-striped-bg:            rgba(170, 168, 168, 0.05);
-$table-striped-color:            #c2c2d9;
+$table-striped-color:            #D9C9CC;
 $table-active-bg:             rgba($black, $table-active-bg-factor);
 $table-hover-color:           $white;
 $table-hover-bg:              rgba($white, $table-hover-bg-factor);
@@ -164,28 +192,28 @@ $btn-link-color:              $link-color;
 $btn-link-hover-color:        $link-hover-color;
 $btn-link-disabled-color:     $gray-600;
 
-$divider-bg:    $gray-800;
+$divider-bg:    $tola-tray-line;
 $divider-text-bg: $body-bg;
 
-$input-bg:                              #1b1b29;
+$input-bg:                              #1A0E12;
 $input-btn-focus-color                  : $primary;
-$input-disabled-bg:                     #40404d;
+$input-disabled-bg:                     #2A1B20;
 $input-disabled-border-color:           null !default;
-$input-placeholder-color:               $gray-500;
+$input-placeholder-color:               #8E777D;
 $input-plaintext-color:                 $body-color;
 $input-color:                           $body-color;
-$input-border-color:                    #35354f;
+$input-border-color:                    #4A323A;
 
 $input-focus-bg:                        $input-bg ;
-$input-focus-border-color:              #4b4b68;
+$input-focus-border-color:              #C29535;
 $input-focus-color:                     $input-color;
 
-$input-group-addon-color:               #526e8a ;
+$input-group-addon-color:               $tola-tray-ink-2;
 $input-group-addon-bg:                  lighten($input-bg, 5%);
 $input-group-addon-border-color:        $input-border-color;
 
-$form-check-input-bg:               #20202d;
-$form-check-input-border:           3px solid #393b42;
+$form-check-input-bg:               #1A0E12;
+$form-check-input-border:           1px solid #5A3F48;
 $form-label-color:                  $body-color;
 $form-switch-color:                 $component-active-color;
 $form-switch-bg-image:              url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$form-switch-color}'/></svg>") ;
@@ -201,15 +229,15 @@ $form-textarea-title-bg:             lighten($input-bg,10%);
 $nav-link-disabled-color:           $gray-600;
 $nav-tabs-border-color:             $gray-300;
 $nav-tabs-link-hover-border-color:  $gray-200 $gray-200 $nav-tabs-border-color;
-$nav-tabs-link-active-bg:           rgba(44, 44, 58, 0.85);
+$nav-tabs-link-active-bg:           $tola-tray-raised;
 $nav-tabs-link-active-border-color: $gray-300 $gray-300 $nav-tabs-link-active-bg;
 
 
-$dropdown-color:                    #92929F;
-$dropdown-bg:                       #2d2d40;
+$dropdown-color:                    #D9C9CC;
+$dropdown-bg:                       #24141A;
 $dropdown-border-color:             rgba($black, .15);
-$dropdown-divider-bg:               rgb(189, 199, 209);
-$dropdown-box-shadow:               1px 4px 15px #f4f5f9;
+$dropdown-divider-bg:               $tola-tray-line;
+$dropdown-box-shadow:               0 8px 24px rgba(0, 0, 0, .4);
 $dropdown-link-color:               $dropdown-color;
 $dropdown-link-hover-color:         shade-color($dropdown-link-color, 10%);
 $dropdown-link-hover-bg:            tint-color($dropdown-bg, 7%);
@@ -222,11 +250,11 @@ $dropdown-dark-link-hover-bg:       rgba($white, .15);
 $dropdown-dark-link-disabled-color: $gray-500;
 $dropdown-dark-header-color:        $gray-500;
 
-$pagination-color:                  #92929F;
+$pagination-color:                  #D9C9CC;
 $pagination-border-color:           transparent;
 $pagination-bg:                     $body-bg;
 $pagination-border-color:           $body-bg;
-$pagination-focus-bg:               #212E48;
+$pagination-focus-bg:               #2A1B20;
 $pagination-hover-color:            $white;
 $pagination-hover-bg:               tint-color($body-bg, 5%);
 $pagination-hover-border-color:     $body-bg;
@@ -235,12 +263,12 @@ $pagination-disabled-color:         $gray-600;
 $pagination-disabled-bg:            $black;
 $pagination-disabled-border-color:  $black;
 $pagination-active-color:           $component-active-color !default;
-$pagination-active-bg:              #3699FF !default;
-$pagination-active-border-color:    #3699FF !default;
+$pagination-active-bg:              $primary !default;
+$pagination-active-border-color:    $primary !default;
 
 $card-border-color:                 rgba($black, .125);
-$card-bg:                           #1e1e2d;
-$card-cap-bg:                       #1e1e2d;
+$card-bg:                           $tola-tray-raised;
+$card-cap-bg:                       $tola-tray-raised;
 
 $accordion-color:                         $body-color;
 $accordion-bg:                            transparent;
@@ -326,7 +354,7 @@ $choices-dropdown-color:    $choices-input-color;
 $choices-highlight-bg:      lighten($card-bg, 5%);
 
 // Sweetalert
-$swal-popup-bg:                 $sidebar-bg;
+$swal-popup-bg:                 $tola-tray-raised;
 $swal-popup-color:              $white;
 $swal-confirm-button-bg:        #3699ff;
 $swal-confirm-button-bg-hover:  #187de4;

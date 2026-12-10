@@ -1,7 +1,7 @@
 import { defineConfig, normalizePath, build } from 'vite'
 import fs from 'fs'
 import path, { resolve } from 'path'
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import nunjucks from 'vite-plugin-nunjucks'
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import sidebarItems from "./src/sidebar-items.json"
@@ -76,12 +76,42 @@ build({
 })
 
 
+/**
+ * Serve the /api functions from the Vite dev and preview servers, so the
+ * mock API works locally exactly as it does on Vercel. Each request loads
+ * api/<name>.js and calls its default (req, res) handler.
+ */
+const tolaApi = () => {
+    const middleware = async (req, res, next) => {
+        const { pathname } = new URL(req.url, 'http://localhost')
+        if (pathname !== '/api' && !pathname.startsWith('/api/')) return next()
+        const name = pathname.split('/')[2] || 'index'
+        const file = resolve(__dirname, 'api', `${name}.js`)
+        if (name.startsWith('_') || !fs.existsSync(file)) {
+            res.statusCode = 404
+            res.setHeader('Content-Type', 'application/json')
+            return res.end(JSON.stringify({ error: 'not_found', message: `No endpoint /api/${name}.` }))
+        }
+        try {
+            const mod = await import(`${pathToFileURL(file).href}?v=${fs.statSync(file).mtimeMs}`)
+            await mod.default(req, res)
+        } catch (err) {
+            next(err)
+        }
+    }
+    return {
+        name: 'tola-api',
+        configureServer: (server) => { server.middlewares.use(middleware) },
+        configurePreviewServer: (server) => { server.middlewares.use(middleware) },
+    }
+}
 
 export default defineConfig((env) => ({
     publicDir: 'static',
     base: './',
     root,
     plugins: [
+        tolaApi(),
         viteStaticCopy({
             targets: [
                 { src: normalizePath(resolve(__dirname, './src/assets/static')), dest: 'assets' },

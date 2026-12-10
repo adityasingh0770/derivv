@@ -1,0 +1,93 @@
+/*  VOICE   work: a jeweller's back office, calm and exact
+    IDEA    the counter itself: the board rate, the weighing-scale readout,
+            the hallmark stamp, the printed estimate slip, the velvet tray
+    PICTURE dashboard: sales by day with festival peaks; estimator: the
+            live slip and its price build-up bar
+    COLOUR  white glass ground, velvet #5C1424 field, gold #C08A1E marks,
+            gem palette for series (ruby, gold, sapphire, emerald)
+    TYPE    Anek Latin only: wide for titles, condensed for figures
+    LAYOUT  laptop: velvet rail | title + rate board + range filter, then
+            figures, chart 2/3 + mix 1/3; phone: one column, chart first */
+
+// Design tokens as CSS custom properties, so components written here
+// switch with Mazer's data-bs-theme toggle without a second stylesheet.
+:root {
+  --t-bg: #FFFFFF;
+  --t-surface: #FFFFFF;
+  --t-sunk: #FAF6F5;
+  --t-hover: #F6F0EF;
+  --t-line: #EDE5E2;
+  --t-line-strong: #DCCFCB;
+  --t-ink: #22161A;
+  --t-ink-2: #6E5F63;
+  --t-ink-3: #9C8D91;
+
+  --t-velvet: #5C1424;
+  --t-velvet-2: #6B1A2C;
+  --t-on-velvet: #F6EDEE;
+  --t-on-velvet-2: #D9BFC4;
+  --t-gold: #C08A1E;
+  --t-gold-ink: #8A6410;
+  --t-gold-soft: #FBF3E2;
+  --t-gold-on-velvet: #E3B65A;
+
+  --t-sel-bg: #5C1424;
+  --t-sel-ink: #FFFFFF;
+
+  --t-good: #1C7C4A;
+  --t-bad: #C23A22;
+  --t-warn: #9A6410;
+  --t-info: #3A62B5;
+
+  // Gem palette, validated for CVD separation and 3:1 contrast (dataviz skill).
+  --t-c1: #9E2B45; // ruby
+  --t-c2: #C08A1E; // gold
+  --t-c3: #3A62B5; // sapphire
+  --t-c4: #1F8A63; // emerald
+
+  --t-paper: #FFFFFF;
+  --t-paper-ink: #22161A;
+  --t-paper-line: #E6DED9;
+
+  --t-radius: 12px;
+  --t-gutter: clamp(16px, 2.4vw, 36px);
+  --t-sidebar: 264px;
+  --t-topbar: 60px;
+  --t-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+[data-bs-theme="dark"] {
+  --t-bg: #140A0D;
+  --t-surface: #1D1014;
+  --t-sunk: #170C10;
+  --t-hover: #24151A;
+  --t-line: #36232A;
+  --t-line-strong: #4A323A;
+  --t-ink: #F4ECEA;
+  --t-ink-2: #BFA9AD;
+  --t-ink-3: #8E777D;
+
+  --t-velvet: #0E0609;
+  --t-velvet-2: #2A121A;
+  --t-on-velvet: #F1E4E6;
+  --t-on-velvet-2: #B99AA1;
+  --t-gold: #C29535;
+  --t-gold-ink: #E2B457;
+  --t-gold-soft: #2A1F10;
+  --t-gold-on-velvet: #E2B457;
+
+  --t-sel-bg: #E2B457;
+  --t-sel-ink: #140A0D;
+
+  --t-good: #4CC38A;
+  --t-bad: #FF7A62;
+  --t-warn: #E6A94A;
+  --t-info: #8AA6F0;
+
+  --t-c1: #D65A73;
+  --t-c2: #C29535;
+  --t-c3: #6C8BE0;
+  --t-c4: #2A9C72;
+
+  color-scheme: dark;
+}

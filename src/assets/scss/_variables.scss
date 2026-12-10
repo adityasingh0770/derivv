@@ -11,6 +11,76 @@
 
 $dark-mode: false !default;
 
+// ---------------------------------------------------------------------------
+// Tola brand overrides
+// Set before Mazer's and Bootstrap's !default declarations below, so every
+// component Mazer ships (buttons, forms, tables, sidebar, badges) picks up
+// the brand without touching its markup. Colours come from the jeweller's
+// counter: velvet display trays, gold, and the white glass of the case.
+// ---------------------------------------------------------------------------
+$tola-velvet:      #5C1424;   // display-tray velvet: sidebar, primary actions
+$tola-velvet-600:  #6B1A2C;
+$tola-gold:        #C08A1E;   // metal: marks and fills only (2.9:1 on white)
+$tola-gold-ink:    #8A6410;   // gold that is legible as text (5.4:1 on white)
+$tola-ink:         #22161A;
+$tola-ink-2:       #6E5F63;   // secondary text (6.0:1 on white)
+$tola-line:        #EDE5E2;
+$tola-line-strong: #DCCFCB;
+
+$sidebar-width:    264px !default;
+
+$primary:          $tola-velvet-600;
+$secondary:        $tola-ink-2;
+$success:          #1C7C4A;
+$info:             #3A62B5;
+$warning:          #B7791F;
+$danger:           #C23A22;
+
+$body-bg:          #FFFFFF;
+$body-color:       #3D2F33;
+$headings-color:   $tola-ink;
+$headings-font-weight: 650;
+$text-muted:       $tola-ink-2;
+$body-secondary-color: $tola-ink-2;
+$body-emphasis-color:  $tola-ink;
+$border-color:     $tola-line;
+$border-radius:    .5rem;
+$border-radius-sm: .375rem;
+$border-radius-lg: .75rem;
+$link-decoration:  none;
+$font-size-base:   .9375rem;
+
+$input-border-color:       $tola-line-strong;
+$input-focus-border-color: $tola-gold;
+$input-btn-focus-color:    rgba($tola-gold, .35);
+$input-placeholder-color:  #9C8D91;
+$form-check-input-checked-bg-color: $tola-velvet-600;
+
+$table-border-color:  $tola-line;
+$card-border-color:   $tola-line;
+$dropdown-border-color: $tola-line;
+$modal-content-border-color: $tola-line;
+$offcanvas-border-color: $tola-line;
+
+$sidebar-bg:                  $tola-velvet;
+$sidebar-link-color:          #F1E4E6;
+$sidebar-link-hover-bg:       rgba(255, 255, 255, .08);
+$sidebar-link-hover-color:    #FFFFFF;
+$sidebar-submenu-color:       #F1E4E6;
+$sidebar-submenu-hover-color: #FFFFFF;
+$page-error-bg:               #FFFFFF;
+
+$theme-colors-light: (
+  'primary':   #F7EBEE,
+  'secondary': #F4F0EF,
+  'success':   #E6F2EC,
+  'danger':    #FBEAE6,
+  'warning':   #FBF1DF,
+  'info':      #E9EEF8,
+  'dark':      #ECE7E6
+);
+
+
 
 // Mazer Variables
 @import "~bootstrap/scss/functions";
