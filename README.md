@@ -18,7 +18,7 @@ All people, the store (Kanaka Jewellers, Vijayawada) and transactions are fictio
 | **Dashboard** (`/`) | Board-rate strip, five KPIs with change vs the previous period, sales chart with festival markers, category and purity mix, 22K rate chart, payment mix, team, custom orders in progress, gold out with artisans, low-stock list. Range: today / 7d / 30d / 90d / 12m. The title states the finding. | `GET /api/dashboard`, `GET /api/rates` (refreshes every 20 s) |
 | **Estimator** (`/estimator`) | Counter calculator with a live printable slip: net weight, wastage, making (per gram, percent or flat), stones, HUID fee, 3% GST, old-gold exchange with melting loss, discount, PAN and cash-limit warnings. Presets, rate lock, print, copy, save. | `GET /api/rates`, `POST /api/estimates` |
 | **Orders** (`/orders`) | 1,400+ invoices. Search by invoice, customer, phone digits, SKU or HUID; filter by period, status, channel and payment mode; sort; paginate. Opening a row re-prices the invoice from its stored line inputs and shows whether it matches the stored total. | `GET /api/orders`, `GET /api/orders/{id}` |
-| **Stock** (`/stock`) | Every tagged piece valued at the current board rate, with Mazer's bundled simple-datatables for search, sort and paging. Item drawer. | `GET /api/inventory`, `GET /api/inventory/{sku}` |
+| **Stock** (`/stock`) | 232 tagged items (280 pieces, since pairs and sets carry one tag). Every tagged item valued at the current board rate, with Mazer's bundled simple-datatables for search, sort and paging. Item drawer. | `GET /api/inventory`, `GET /api/inventory/{sku}` |
 | **Search** (Ctrl/Cmd + K) | Command palette across orders, customers and stock. | `GET /api/search` |
 | **404** | Branded (`src/404.html`, served by Vercel for unknown paths). | n/a |
 
@@ -134,7 +134,7 @@ Mazer's structure is kept: Vite + Nunjucks pages extending `layouts/master.html`
 
 ## Verification
 
-Done: production build passes from a clean install; every API endpoint exercised including 400, 404, 405 and 422 paths; 1,421 of 1,421 invoices reconcile; pages checked in the browser at ~1280 px (light and dark) and 375 px (dashboard and estimator) with no console errors and no horizontal scroll.
+Done: production build passes from a clean install; every API endpoint exercised on the live deployment, including 400, 404, 405 and 422 paths; 1,421 of 1,421 invoices reconcile; search by invoice, name, SKU, HUID and the last digits of a phone number; all four pages checked in the browser at 375, 768 and 1280 px, light and dark, with no console errors and no page-level horizontal scroll (wide tables scroll inside their panel).
 Not done: no automated test suite, and I did not test in Safari or Firefox. The API is stateless by design, so there is no authentication and no persistence beyond the browser.
 
 ## Credits and licence

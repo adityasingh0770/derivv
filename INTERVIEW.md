@@ -121,11 +121,11 @@ Ten endpoints, one `route()` wrapper (`api/_lib/handler.js`) that does CORS, met
 
 **How did you theme Mazer without forking its components?** Override its SCSS variables before the `!default`s; add CSS custom properties for new components; re-skin the sidebar in two lines marked `// Tola:`.
 
-**What would break at 100× the data?** Reads over 1,400 orders take ~1 ms, but `queryInventory` re-prices every item per request and the browser fallback loads the whole JSON. At scale: server-side pagination in the database, precomputed aggregates, and no JSON fallback.
+**What would break at 100× the data?** A filtered, sorted query over 1,421 orders takes about 0.3 ms in Node, but `queryInventory` re-prices every item per request and the browser fallback loads the whole JSON. At scale: server-side pagination in the database, precomputed aggregates, and no JSON fallback.
 
 **Biggest risk you found?** Lockfile/tooling traps: upstream ignores `package-lock.json` but ships `yarn.lock`, so adding packages with npm would have deployed stale versions. Also `modulesToCopy` in `vite.config.js` breaks the build if you remove a dependency but leave its entry.
 
-**What did you verify, and what didn't you?** Build from clean install, every API path including error paths, reconciliation, browser checks at ~1280 px (light/dark) and 375 px with no console errors and no horizontal scroll. Not done: automated tests, Safari/Firefox, real persistence.
+**What did you verify, and what didn't you?** Build from clean install, every API path including error paths, reconciliation, browser checks of all four pages at 375, 768 and 1280 px in both themes with no console errors. Not done: automated tests, Safari/Firefox, real persistence.
 
 ---
 
@@ -203,7 +203,7 @@ STYLE: Ask me only for decisions that are truly mine. Don't invent facts
 - **Don't paste secrets.** Keep keys and personal data out of prompts.
 - **Be able to turn it off.** If the AI vanished tomorrow, could you change the pricing rule, add an endpoint, fix a layout bug? If not, read the code until you can.
 
-### 6.4b A short drill before any interview
+### 6.5 A short drill before any interview
 
 Pick three files (`core/pricing.js`, `api/_lib/handler.js`, `api.js`). For each: explain the purpose in one sentence, change one behaviour live (e.g. a different GST rate, a new query parameter), and say what breaks if you remove it. If you can do that, the project is yours.
 
@@ -213,6 +213,6 @@ Pick three files (`core/pricing.js`, `api/_lib/handler.js`, `api.js`). For each:
 
 - **Repo:** https://github.com/luffy-taro-106/tola-mazer · **Live:** https://tola-mazer.vercel.app
 - **Stack:** Vite 5, Nunjucks, Bootstrap 5.3, SCSS, ES modules, ApexCharts, simple-datatables, Toastify, Vercel functions.
-- **Numbers:** 4 pages, 10 endpoints, 1,421 invoices (all reconcile), 232 stock items, 708 customers; data 1.3 MB (181 KB gzip); `dist` 9 MB vs 105 MB upstream.
+- **Numbers:** 4 pages, 10 endpoints, 1,421 invoices (all reconcile), 232 tagged stock items (280 pieces), 708 customers; data 1.3 MB (181 KB gzip); `dist` 9 MB vs 105 MB upstream.
 - **Rates used:** 22K ₹12,025/g, 24K ₹13,118/g (published Indian retail rates, 10 Dec 2026).
 - **Run:** `yarn install && yarn dev` · `yarn build && yarn preview` · `yarn data`.

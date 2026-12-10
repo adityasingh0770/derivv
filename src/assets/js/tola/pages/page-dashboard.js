@@ -25,8 +25,10 @@ async function loadRates() {
     const spot = r.change.spotK24
     $('#rateboard .rb-head').innerHTML = `<strong>Board rate</strong>
       <span class="rb-state" data-s="${r.session === 'open' ? 'open' : 'closed'}">${SESSION[r.session]}</span>
-      <span>Set ${esc(r.board.revisedAt)}${r.board.nextRevision ? `, next ${esc(r.board.nextRevision)}` : ''}</span>
-      <span>Spot 24K ${int(r.spot.k24)} <span class="${spot.abs > 0 ? 'text-good' : spot.abs < 0 ? 'text-bad' : ''}" style="color:inherit">(${signed(spot.abs, '', 0)})</span></span>`
+      ${r.session === 'open'
+        ? `<span>Set ${esc(r.board.revisedAt)}${r.board.nextRevision ? `, next ${esc(r.board.nextRevision)}` : ''}</span>
+      <span>Spot 24K ${int(r.spot.k24)} <span class="rb-delta ${spot.abs > 0 ? 'up' : spot.abs < 0 ? 'down' : ''}">(${signed(spot.abs, '', 0)})</span></span>`
+        : `<span>${r.session === 'pre_open' ? "Today's morning rate" : `Closing rate, set ${esc(r.board.revisedAt)}`}</span>`}`
   } catch (e) { /* board keeps its skeleton; the chip shows the source state */ }
 }
 

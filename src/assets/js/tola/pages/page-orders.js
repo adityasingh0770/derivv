@@ -30,7 +30,7 @@ async function load() {
       <td>${esc(o.items[0])}${o.items.length > 1 ? ` <span class="sub d-inline">+${o.items.length - 1} more</span>` : ''}<span class="sub">${o.karats.map(esc).join(', ')}</span></td>
       <td class="num nowrap">${grams(o.netWt)}</td><td class="num nowrap">${inr(o.invoiceValue)}</td>
       <td class="num nowrap">${o.oldGoldWt ? grams(o.oldGoldWt) : '–'}</td><td class="num nowrap fw-semibold">${inr(o.payable)}</td>
-      <td>${esc(o.mode)}</td><td><span class="status ${o.status}">${statusLabel[o.status]}</span></td></tr>`).join('')
+      <td class="nowrap">${esc(o.mode)}</td><td><span class="status ${o.status}">${statusLabel[o.status]}</span></td></tr>`).join('')
       : `<tr><td colspan="9"><div class="state-box"><div class="state-title">No orders match</div>Try a wider period or clear the filters.</div></td></tr>`
     $('#orders-totals').innerHTML = `<span><strong>${int(r.total)}</strong> orders</span><span>Invoiced <strong>${inrShort(r.totals.invoiceValue)}</strong></span><span>Gold <strong>${g1(r.totals.netWt)}</strong></span>${r.totals.oldGoldWt ? `<span>Old gold taken <strong>${g1(r.totals.oldGoldWt)}</strong></span>` : ''}`
     $('#orders-title').textContent = state.q ? `Orders matching “${state.q}”` : 'Orders'

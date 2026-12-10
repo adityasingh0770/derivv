@@ -39,10 +39,10 @@ function mount() {
     <td>${esc(i.name)}${i.stoneDesc ? `<span class="sub">${esc(i.stoneDesc)}</span>` : ''}</td>
     <td data-order="${i.fineness}">${stamp(i)}</td>
     <td class="num" data-order="${i.grossWt}">${grams(i.grossWt)}</td><td class="num" data-order="${i.netWt}">${grams(i.netWt)}</td>
-    <td class="num" data-order="${i.vaPct}">${i.vaPct}%</td><td>${makingText(i.making)}</td><td>${esc(i.tray)}</td>
+    <td class="num" data-order="${i.vaPct}">${i.vaPct}%</td><td class="nowrap">${makingText(i.making)}</td><td class="nowrap">${esc(i.tray)}</td>
     <td class="num" data-order="${i.ageDays}">${i.ageDays} d</td><td><span class="status ${i.status}">${statusLabel[i.status]}</span></td>
     <td class="num fw-semibold" data-order="${i.tagValue}">${inr(i.tagValue)}</td></tr>`).join('')}</tbody></table>`
-  table = new window.simpleDatatables.DataTable('#stock-table', { perPage: 15, perPageSelect: [15, 30, 50, 100], searchable: true, sortable: true, labels: { placeholder: 'Search this list', perPage: 'per page', noRows: 'No stock matches', info: 'Showing {start} to {end} of {rows} pieces' } })
+  table = new window.simpleDatatables.DataTable('#stock-table', { perPage: 15, perPageSelect: [15, 30, 50, 100], searchable: true, sortable: true, labels: { placeholder: 'Search this list', perPage: '{select} per page', noRows: 'No stock matches', info: 'Showing {start} to {end} of {rows} pieces' } })
 }
 
 $('#cat-chips').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; state.category = b.dataset.cat; history.replaceState(null, '', state.category ? `?category=${state.category}` : location.pathname); load() })
