@@ -4,17 +4,17 @@
     "isTitle": true
   },
   {
-    "name": "Dashboard",
+    "name": "Overview",
     "url": "index.html",
-    "icon": "grid-1x2-fill"
+    "icon": "grid-1x2"
   },
   {
-    "name": "Estimator",
+    "name": "Estimate",
     "url": "estimator.html",
-    "icon": "calculator-fill"
+    "icon": "calculator"
   },
   {
-    "name": "Ledger",
+    "name": "Records",
     "isTitle": true
   },
   {

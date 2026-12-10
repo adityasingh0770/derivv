@@ -22,7 +22,7 @@ All people, the store (Kanaka Jewellers, Vijayawada) and transactions are fictio
 | **Search** (Ctrl/Cmd + K) | Command palette across orders, customers and stock. | `GET /api/search` |
 | **404** | Branded (`src/404.html`, served by Vercel for unknown paths). | n/a |
 
-Light and dark themes, both validated; layouts down to 375 px.
+Light and dark themes. On phones the sidebar becomes a bottom tab bar, tables drop secondary columns and charts thin their date labels; layouts work down to 360 px.
 
 ---
 
@@ -114,10 +114,10 @@ Mazer's structure is kept: Vite + Nunjucks pages extending `layouts/master.html`
 
 | Upstream file | Change |
 |---|---|
-| `src/assets/scss/_variables.scss` | Added a brand block *before* Mazer's `!default` declarations: `$primary`, semantic colours, `$body-bg`, radii, input focus, sidebar colours, `$theme-colors-light`. Every Mazer component picks the brand up without markup changes. `$font-family-base` is now Anek Latin. |
-| `src/assets/scss/themes/dark/_variables-dark.scss` | Re-tuned dark theme: velvet-tinted ground instead of Mazer's blue-grey, gold links, borders, inputs, dropdowns, pagination. |
+| `src/assets/scss/_variables.scss` | Added a brand block *before* Mazer's `!default` declarations: `$primary`, semantic colours, `$body-bg`, radii, input focus, sidebar colours, `$theme-colors-light`. Every Mazer component picks the brand up without markup changes. `$font-family-base` is now DM Sans. |
+| `src/assets/scss/themes/dark/_variables-dark.scss` | Re-tuned dark theme: neutral warm-grey ground instead of Mazer's blue-grey, borders, inputs, dropdowns, pagination. `app-dark.scss` re-imports the Tola partials so they win over Bootstrap's dark layer. |
 | `src/assets/scss/components/_sidebar.scss` | Sidebar width is now `$sidebar-width`; icon and active-item colours use design tokens (two lines marked `// Tola:`). |
-| `src/assets/scss/layouts/main.scss`, `app.scss`, `_fonts.scss` | Width variable; imports for the new partials; fonts replaced (Nunito → Anek Latin variable, plus a 7 KB Telugu subset for the wordmark). |
+| `src/assets/scss/layouts/main.scss`, `app.scss`, `_fonts.scss` | Width variable; imports for the new partials; fonts replaced (Nunito → DM Sans variable, self-hosted, plus a 7 KB Telugu subset for the wordmark). |
 | `src/layouts/master.html`, `sidebar.html` | Top bar (store, clock, search, data-source chip), new brand mark, sidebar footer. The menu loop and the dark-mode toggle are Mazer's. |
 | `src/sidebar-items.json` | Four real routes, no placeholders. |
 | `src/assets/js/app.js`, `vite.config.js` | Dropped Feather icons and 30+ unused libraries from `modulesToCopy`; added a plugin that serves `/api` in dev and preview; removed the horizontal-menu variable. |
@@ -127,8 +127,9 @@ Mazer's structure is kept: Vite + Nunjucks pages extending `layouts/master.html`
 
 ## Design notes
 
-- **Idea:** the counter itself. A velvet display-tray rail, the board rate as a strip with BIS-style purity stamps, a perforated tear-off slip for estimates and invoices, gold used only for marks and figures on velvet (never as small text on white: it fails contrast, so gold text uses a darker ink).
-- **Type:** Anek Latin (OFL), one variable file with weight and width axes. Titles run wide, rate figures run condensed.
+- **Look:** a plain working tool. Warm off-white ground, white panels with hairline borders, one dark ink colour for selected states and primary buttons, a deep maroon accent kept to icons and chart series, small gold purity stamps. No gradients or glow.
+- **Type:** DM Sans (OFL), one variable file with weight and optical-size axes, tabular figures for every number.
+- **Mobile:** bottom tab bar instead of a slide-out menu, full-width range selector, horizontal chip rows, sticky payable bar on the estimator, full-screen detail drawers.
 - **Chart palette** (ruby, gold, sapphire, emerald) was run through a colour-vision and contrast validator in both themes; legends and direct labels carry identity so colour is never the only cue. Status colours always come with a word.
 - **Accessibility:** keyboard-reachable controls, visible focus, `aria-sort` on sortable headers, `role="alert"` on errors, a skip link, reduced-motion respected.
 
@@ -139,4 +140,4 @@ Not done: no automated test suite, and I did not test in Safari or Firefox. The 
 
 ## Credits and licence
 
-MIT. Built on [Mazer](https://github.com/zuramai/mazer) © Saugi (MIT, see `LICENSE`). Typeface [Anek Latin](https://github.com/EkType/Anek) © The Anek Project Authors (SIL OFL 1.1, `src/assets/static/fonts/OFL-Anek.txt`).
+MIT. Built on [Mazer](https://github.com/zuramai/mazer) © Saugi (MIT, see `LICENSE`). Typeface [DM Sans](https://github.com/googlefonts/dm-fonts) © The DM Sans Project Authors (SIL OFL 1.1). Telugu wordmark subset from [Anek Telugu](https://github.com/EkType/Anek) (SIL OFL 1.1, `src/assets/static/fonts/OFL-Anek.txt`).

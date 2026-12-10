@@ -1,6 +1,6 @@
 import '../ui.js'
 import { get } from '../api.js'
-import { $, $$, errorBox, tokens } from '../ui.js'
+import { $, $$, errorBox, tokens, isNarrow } from '../ui.js'
 import { esc, inr, inrShort, int, g1, signed, arrow, keyLabel, monthLabel, dateShort, statusLabel } from '../format.js'
 
 const RANGE_NAME = { today: 'today', '7d': 'the last 7 days', '30d': 'the last 30 days', '90d': 'the last 90 days', '12m': 'the last 12 months' }
@@ -39,15 +39,15 @@ function headline(d) {
   const peak = [...d.series].sort((a, b) => b.sales - a.sales)[0]
   const change = k.sales.changePct
   let title
-  if (range === 'today') title = k.orders.value ? `${sales} sold so far today across ${k.orders.value} ${k.orders.value === 1 ? 'bill' : 'bills'}` : 'No bills yet today'
-  else if (change === null) title = `${sales} sold in ${RANGE_NAME[range].replace('the ', '')}`
-  else title = `Sales ${change >= 0 ? 'up' : 'down'} ${Math.abs(change).toFixed(1)}% to ${sales} over ${RANGE_NAME[range].replace('the ', '')}`
+  if (range === 'today') title = k.orders.value ? `${sales} sold so far today across ${k.orders.value} ${k.orders.value === 1 ? 'bill' : 'bills'}.` : 'No bills yet today.'
+  else if (change === null) title = `${sales} sold in ${RANGE_NAME[range]}.`
+  else title = `${sales} in sales over ${RANGE_NAME[range]}, ${change >= 0 ? 'up' : 'down'} ${Math.abs(change).toFixed(1)}% on ${PREV_NAME[range]}.`
   $('#finding').textContent = title
   const parts = []
   if (peak?.sales && range !== 'today') parts.push(`Best ${peak.unit}: ${peak.unit === 'month' ? monthLabel(peak.key) : keyLabel(peak.key)} at ${inrShort(peak.sales)}${peak.events?.length ? `, around ${peak.events.join(' and ')}` : ''}.`)
   if (k.conversion.value !== null) parts.push(`${k.conversion.value}% of estimates became bills.`)
   if (d.lowStock?.length) parts.push(`${d.lowStock.map((l) => l.label).join(' and ')} stock is below the reorder level.`)
-  $('#lede').textContent = parts.join(' ') || 'Quiet so far.'
+  $('#lede').textContent = parts.join(' ')
 }
 
 // ------------------------------------------------------------------ kpis
@@ -72,19 +72,22 @@ const axisMoney = (v) => (v >= 1e7 ? `${(v / 1e7).toFixed(1).replace('.0', '')} 
 function salesChartRender(d) {
   const t = tokens()
   const cats = d.series.map(label)
-  const ann = d.series.filter((b) => b.events?.length).map((b) => ({ x: label(b), borderColor: t.goldInk, strokeDashArray: 0, label: { text: b.events[0], orientation: 'horizontal', style: { color: t.ink, background: t.surface, fontFamily: 'Anek Latin, sans-serif', fontSize: '12px', fontWeight: 600 }, borderColor: t.line, offsetY: -4 } }))
+  const every = Math.max(1, Math.ceil(cats.length / (isNarrow() ? 5 : 10)))
+  // Unique blank labels keep every bar addressable while only every nth date shows.
+  const shown = cats.map((c, i) => (i % every === 0 ? c : '\u200b'.repeat(i + 1)))
+  const ann = d.series.filter((b) => b.events?.length).map((b) => ({ x: shown[d.series.indexOf(b)], borderColor: t.line, strokeDashArray: 3, label: { text: b.events[0], orientation: 'horizontal', style: { color: t.ink2, background: t.surface, fontFamily: 'DM Sans Variable, DM Sans, sans-serif', fontSize: '11px', fontWeight: 500 }, borderColor: t.line, offsetY: -4 } }))
   const opts = {
-    chart: { type: 'bar', height: 300, toolbar: { show: false }, animations: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, speed: 400 }, fontFamily: 'Anek Latin, sans-serif', foreColor: t.ink2, background: 'transparent', accessibility: { enabled: true } },
+    chart: { type: 'bar', height: isNarrow() ? 240 : 300, toolbar: { show: false }, animations: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, speed: 400 }, fontFamily: 'DM Sans Variable, DM Sans, sans-serif', foreColor: t.ink2, background: 'transparent', accessibility: { enabled: true } },
     series: [{ name: 'Sales', data: d.series.map((b) => b.sales) }],
     colors: [t.c1],
-    plotOptions: { bar: { columnWidth: d.series.length > 40 ? '70%' : '58%', borderRadius: 4, borderRadiusApplication: 'end' } },
+    plotOptions: { bar: { columnWidth: d.series.length > 40 ? '72%' : '56%', borderRadius: 3, borderRadiusApplication: 'end' } },
     dataLabels: { enabled: false },
     stroke: { show: true, width: 2, colors: ['transparent'] },
-    grid: { borderColor: t.line, strokeDashArray: 0, xaxis: { lines: { show: false } }, padding: { left: 4, right: 8 } },
-    xaxis: { categories: cats, tickAmount: Math.min(cats.length, 8), labels: { rotate: 0, hideOverlappingLabels: true, style: { fontSize: '12px' } }, axisBorder: { show: false }, axisTicks: { show: false }, tooltip: { enabled: false } },
-    yaxis: { labels: { formatter: (v) => axisMoney(v), style: { fontSize: '12px' } } },
-    annotations: { xaxis: ann },
-    tooltip: { theme: document.documentElement.dataset.bsTheme === 'dark' ? 'dark' : 'light', y: { formatter: (v) => inr(v) }, custom: ({ dataPointIndex: i }) => { const b = d.series[i]; return `<div class="px-3 py-2" style="font-size:13px"><div style="color:${t.ink2}">${label(b)}${b.partial ? ' (so far)' : ''}</div><div style="font-size:16px;font-weight:650">${inr(b.sales)}</div><div style="color:${t.ink2}">${b.orders} bills · ${g1(b.goldGrams)} gold${b.events?.length ? `<br>${esc(b.events.join(', '))}` : ''}</div></div>` } },
+    grid: { borderColor: t.line, strokeDashArray: 3, xaxis: { lines: { show: false } }, padding: { left: 0, right: 4 } },
+    xaxis: { categories: shown, labels: { rotate: 0, hideOverlappingLabels: false, trim: false, style: { fontSize: '11px' } }, axisBorder: { show: false }, axisTicks: { show: false }, tooltip: { enabled: false } },
+    yaxis: { tickAmount: 4, labels: { formatter: (v) => axisMoney(v), style: { fontSize: '11px' } } },
+    annotations: { xaxis: isNarrow() ? [] : ann },
+    tooltip: { theme: document.documentElement.dataset.bsTheme === 'dark' ? 'dark' : 'light', y: { formatter: (v) => inr(v) }, custom: ({ dataPointIndex: i }) => { const b = d.series[i]; return `<div class="px-3 py-2" style="font-size:13px"><div style="color:${t.ink2}">${label(b)}${b.partial ? ' (so far)' : ''}</div><div style="font-size:15px;font-weight:600">${inr(b.sales)}</div><div style="color:${t.ink2}">${b.orders} bills · ${g1(b.goldGrams)} gold${b.events?.length ? `<br>${esc(b.events.join(', '))}` : ''}</div></div>` } },
     states: { hover: { filter: { type: 'lighten', value: 0.08 } } },
   }
   salesChart?.destroy()
@@ -103,16 +106,16 @@ function rateChartRender(d) {
   const lo = Math.min(...pts.map((p) => p.k22)), hi = Math.max(...pts.map((p) => p.k22))
   const pad = Math.max(50, (hi - lo) * 0.25)
   const opts = {
-    chart: { type: 'area', height: 240, toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false }, fontFamily: 'Anek Latin, sans-serif', foreColor: t.ink2, background: 'transparent' },
+    chart: { type: 'area', height: isNarrow() ? 200 : 240, toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false }, fontFamily: 'DM Sans Variable, DM Sans, sans-serif', foreColor: t.ink2, background: 'transparent' },
     series: [{ name: '22K ₹/g', data: pts.map((p) => p.k22) }],
     colors: [t.c2],
     stroke: { width: 2, curve: 'smooth' },
-    fill: { type: 'solid', opacity: 0.1 },
+    fill: { type: 'gradient', gradient: { shadeIntensity: 0, opacityFrom: 0.18, opacityTo: 0, stops: [0, 100] } },
     dataLabels: { enabled: false },
     markers: { size: 0, hover: { size: 5 } },
-    grid: { borderColor: t.line, xaxis: { lines: { show: false } }, padding: { left: 4, right: 8 } },
-    xaxis: { categories: pts.map((p) => (p.key.length === 10 ? keyLabel(p.key) : p.key)), tickAmount: 6, labels: { rotate: 0, style: { fontSize: '12px' } }, axisBorder: { show: false }, axisTicks: { show: false }, tooltip: { enabled: false } },
-    yaxis: { min: Math.floor((lo - pad) / 50) * 50, max: Math.ceil((hi + pad) / 50) * 50, tickAmount: 4, labels: { formatter: (v) => int(v), style: { fontSize: '12px' } } },
+    grid: { borderColor: t.line, strokeDashArray: 3, xaxis: { lines: { show: false } }, padding: { left: 0, right: 4 } },
+    xaxis: { categories: pts.map((p) => (p.key.length === 10 ? keyLabel(p.key) : p.key)), tickAmount: isNarrow() ? 4 : 6, labels: { rotate: 0, hideOverlappingLabels: true, style: { fontSize: '11px' } }, axisBorder: { show: false }, axisTicks: { show: false }, tooltip: { enabled: false } },
+    yaxis: { min: Math.floor((lo - pad) / 50) * 50, max: Math.ceil((hi + pad) / 50) * 50, tickAmount: 4, labels: { formatter: (v) => int(v), style: { fontSize: '11px' } } },
     tooltip: { theme: document.documentElement.dataset.bsTheme === 'dark' ? 'dark' : 'light', y: { formatter: (v) => `₹${int(v)}/g` } },
   }
   rateChart?.destroy()
@@ -121,7 +124,7 @@ function rateChartRender(d) {
 }
 
 // ------------------------------------------------------------------ lists
-const barRows = (rows, name, val, share, sub) => rows.map((r) => `<li class="bar-row"><span class="bar-name" title="${esc(name(r))}">${esc(name(r))}</span><span class="bar-track"><span class="bar-fill" style="width:${Math.max(0, share(r))}%"></span></span><span class="bar-val tnum">${val(r)}${sub ? `<small>${sub(r)}</small>` : ''}</span></li>`).join('')
+const barRows = (rows, name, val, share, sub, color) => rows.map((r) => `<li class="bar-row"><div class="bar-top"><span class="bar-name" title="${esc(name(r))}">${esc(name(r))}</span><span class="bar-val tnum">${val(r)}${sub ? `<small>${sub(r)}</small>` : ''}</span></div><span class="bar-track"><span class="bar-fill" style="width:${Math.min(100, Math.max(0, share(r)))}%${color ? `;background:${color}` : ''}"></span></span></li>`).join('')
 
 function lists(d) {
   const maxCat = Math.max(...d.categoryMix.map((c) => c.value), 1)
@@ -132,7 +135,7 @@ function lists(d) {
   $('#karat-mix').innerHTML = ks.length ? `<div class="segbar" role="img" aria-label="Value by purity: ${ks.map((k) => `${k.key} ${k.share}%`).join(', ')}">${ks.map((k) => `<i style="flex:${k.value};background:${colors[k.key]}">${k.share >= 12 ? `${Math.round(k.share)}%` : ''}</i>`).join('')}</div><ul class="legend">${ks.map((k) => `<li><i style="background:${colors[k.key]}"></i>${k.key} <b>${k.share}%</b> · ${int(Math.round(k.grams))} g</li>`).join('')}</ul>` : ''
 
   const maxPay = Math.max(...d.paymentMix.map((p) => p.value), 1)
-  $('#payment-mix').innerHTML = barRows(d.paymentMix, (p) => p.mode, (p) => inrShort(p.value), (p) => (p.value / maxPay) * 100, (p) => `${p.orders}`) || '<li class="state-box">No payments yet.</li>'
+  $('#payment-mix').innerHTML = barRows(d.paymentMix, (p) => p.mode, (p) => inrShort(p.value), (p) => (p.value / maxPay) * 100, (p) => `${p.orders} bills`, 'var(--t-c3)') || '<li class="state-box">No payments yet.</li>'
 
   $('#staff').innerHTML = d.staffBoard.map((s) => `<li class="person-row"><span class="avatar-i" aria-hidden="true">${esc(s.initials)}</span><span><span class="p-name">${esc(s.name)}</span><span class="p-sub d-block">${esc(s.role)} · ${s.orders} bills</span></span><span class="tnum fw-semibold">${inrShort(s.sales)}</span></li>`).join('') || '<li class="state-box">No sales yet.</li>'
 
@@ -149,7 +152,7 @@ function lists(d) {
 
   const low = d.lowStock
   $('#low-panel').hidden = !low.length
-  $('#low-stock').innerHTML = barRows(low, (l) => l.label, (l) => `${l.inStock} of ${l.reorderLevel}`, (l) => (l.inStock / l.reorderLevel) * 100, () => '')
+  $('#low-stock').innerHTML = barRows(low, (l) => l.label, (l) => `${l.inStock} of ${l.reorderLevel}`, (l) => (l.inStock / l.reorderLevel) * 100, null, 'var(--t-bad)')
 }
 
 // ------------------------------------------------------------------ load

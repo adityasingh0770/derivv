@@ -6,8 +6,8 @@
 {% block content %}
 <div class="page-head">
     <div>
-        <h1 class="page-title">Estimate a piece at today's board rate</h1>
-        <p class="page-lede">Net weight, wastage, making, stones, hallmark fee and 3% GST, with old gold set off. The slip updates as you type.</p>
+        <h1 class="page-title">New estimate</h1>
+        <p class="page-lede">Priced at today's board rate with wastage, making, stones, hallmark and 3% GST. Old gold is set off against the total.</p>
     </div>
     <div class="page-actions">
         <label class="form-check form-switch mb-0 d-flex align-items-center gap-2"><input class="form-check-input mt-0" type="checkbox" id="lock-rate"><span class="form-check-label" id="lock-label">Lock this rate</span></label>
@@ -17,14 +17,14 @@
 <div class="est-layout">
     <form id="est-form" class="stack-16" novalidate autocomplete="off">
         <section class="panel">
-            <div class="panel-head"><h2 class="panel-title">Start from a common piece</h2></div>
+            <div class="panel-head"><h2 class="panel-title">Quick start</h2></div>
             <div class="preset-row" id="presets"></div>
         </section>
         <div id="lines" class="stack-16"></div>
-        <div><button type="button" class="btn btn-outline-secondary" id="add-line"><i class="bi bi-plus-lg"></i> Add another item</button></div>
+        <div><button type="button" class="btn btn-outline-secondary" id="add-line"><i class="bi bi-plus-lg"></i> Add item</button></div>
 
         <section class="panel">
-            <div class="panel-head"><h2 class="panel-title">Exchange and discount</h2></div>
+            <div class="panel-head"><h2 class="panel-title">Old gold and discount</h2></div>
             <div class="row g-3">
                 <div class="col-6 col-md-3"><label class="form-label" for="og-wt">Old gold weight</label><div class="input-affix"><input class="form-control" id="og-wt" inputmode="decimal" placeholder="0"><span class="affix">g</span></div></div>
                 <div class="col-6 col-md-3"><label class="form-label" for="og-fine">Old gold purity</label><select class="form-select" id="og-fine"><option value="916">916 (22K)</option><option value="875">875 (21K)</option><option value="833">833 (20K)</option><option value="750">750 (18K)</option></select></div>
@@ -35,22 +35,22 @@
         </section>
 
         <section class="panel" id="saved-panel">
-            <div class="panel-head"><h2 class="panel-title">Saved on this device</h2><p class="panel-note">Kept in your browser, not on a server</p></div>
+            <div class="panel-head"><h2 class="panel-title">Saved estimates</h2><p class="panel-note">On this device</p></div>
             <ul class="saved-list" id="saved"></ul>
         </section>
     </form>
 
     <aside class="slip-col" aria-label="Estimate slip">
         <div id="slip" aria-live="polite"></div>
-        <div class="d-flex flex-wrap gap-2 mt-3">
-            <button type="button" class="btn btn-primary" id="save"><i class="bi bi-check2-circle"></i> Save estimate</button>
+        <div class="slip-actions">
+            <button type="button" class="btn btn-primary" id="save">Save estimate</button>
             <button type="button" class="btn btn-outline-secondary" id="print"><i class="bi bi-printer"></i> Print</button>
-            <button type="button" class="btn btn-outline-secondary" id="copy"><i class="bi bi-clipboard"></i> Copy summary</button>
-            <button type="button" class="btn btn-outline-secondary" id="reset"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+            <button type="button" class="btn btn-outline-secondary" id="copy"><i class="bi bi-copy"></i> Copy</button>
+            <button type="button" class="btn btn-outline-secondary" id="reset">Clear</button>
         </div>
     </aside>
 </div>
-<div class="sticky-pay" id="sticky-pay" aria-hidden="true"><span>Payable <a href="#slip">see slip</a></span><span class="figure-num sp-fig tnum" id="sticky-fig">₹0</span></div>
+<div class="sticky-pay" id="sticky-pay" aria-hidden="true"><span>Payable<a href="#slip">View slip</a></span><span class="figure-num sp-fig tnum" id="sticky-fig">₹0</span></div>
 {% endblock %}
 
 {% block js %}

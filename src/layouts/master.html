@@ -3,7 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F6F5F2" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
     <title>{{ title }} · {{ web_title }}</title>
     <meta name="description" content="Tola: a jewellery store back office. Live board rates, estimates with the real GST and hallmark maths, orders and stock.">
     <link rel="stylesheet" href="assets/scss/app.scss">
@@ -23,7 +25,7 @@
         </div>
         <div id="main">
             <header class="topbar">
-                <a href="#" class="burger-btn d-block d-xl-none" aria-label="Open menu"><i class="bi bi-list fs-2"></i></a>
+                <a href="index.html" class="brand topbar-brand" aria-label="Tola home">{% include "src/partials/brand-mark.html" %}<span class="brand-word">Tola</span></a>
                 <div class="topbar-store"><strong data-store-name>Kanaka Jewellers</strong> · <span data-store-branch>Vijayawada</span></div>
                 <div class="topbar-tools">
                     <span class="topbar-clock tnum" data-clock></span>
@@ -33,6 +35,7 @@
                     <button type="button" class="source-chip" data-source-chip data-source="unknown" title="Where this page gets its data">
                         <span class="source-label" data-source-label>Connecting</span>
                     </button>
+                    <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch light or dark theme"><i class="bi bi-moon"></i><i class="bi bi-sun"></i></button>
                 </div>
             </header>
             <main id="content">
@@ -41,7 +44,9 @@
             {% include '../partials/footer.html' %}
         </div>
     </div>
-    <script src="assets/static/js/components/dark.js"></script>
+    <nav class="tabbar" aria-label="Sections">{% for item in sidebarItems %}{% if not item.isTitle %}
+        <a href="{{ item.url }}"{% if item.url == filename %} aria-current="page"{% endif %}><i class="bi bi-{{ item.icon }}"></i><span>{{ item.short or item.name }}</span></a>{% endif %}{% endfor %}
+    </nav>
     <script src="assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js"></script>
     <script src="assets/extensions/toastify-js/src/toastify.js"></script>
 

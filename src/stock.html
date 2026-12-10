@@ -14,15 +14,13 @@
 <section class="kpis" id="stock-kpis" aria-label="Stock totals"></section>
 
 <section class="panel mt-3">
-    <div class="filters">
-        <div class="filters" id="cat-chips" role="group" aria-label="Category" style="margin:0"></div>
-    </div>
+    <div class="chip-row" id="cat-chips" role="group" aria-label="Category"></div>
     <div class="filters">
         <label class="visually-hidden" for="karat">Purity</label>
         <select class="form-select" id="karat" style="width:auto"><option value="">All purities</option><option>22K</option><option>18K</option><option>24K</option><option>Silver</option></select>
         <label class="visually-hidden" for="status">Status</label>
         <select class="form-select" id="status" style="width:auto"><option value="">Any status</option><option value="in_stock">In stock</option><option value="reserved">Reserved</option><option value="on_approval">On approval</option></select>
-        <label class="form-check form-switch mb-0 d-flex align-items-center gap-2"><input class="form-check-input mt-0" type="checkbox" id="aged"><span class="form-check-label">Older than 6 months</span></label>
+        <label class="form-check form-switch mb-0 d-flex align-items-center gap-2"><input class="form-check-input mt-0" type="checkbox" id="aged"><span class="form-check-label">Over 6 months old</span></label>
     </div>
     <div id="stock-mount"></div>
 </section>

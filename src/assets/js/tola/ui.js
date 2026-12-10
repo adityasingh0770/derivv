@@ -5,6 +5,9 @@ import { debounce } from './format.js'
 export const $ = (sel, root = document) => root.querySelector(sel)
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
 
+/** Phone-width check for chart label density. */
+export const isNarrow = () => matchMedia('(max-width: 575.98px)').matches
+
 export function toast(text, { duration = 3200 } = {}) {
   if (window.Toastify) window.Toastify({ text, duration, gravity: 'bottom', position: 'right', stopOnFocus: true, escapeMarkup: true }).showToast()
 }
@@ -36,20 +39,26 @@ function initShell() {
   const kbd = $('[data-kbd]'); if (kbd) kbd.textContent = mac ? '⌘ K' : 'Ctrl K'
 
   get('store').then((s) => {
-    $('[data-store-name]').textContent = s.store.name
-    $('[data-store-branch]').textContent = s.store.branch
+    $$('[data-store-name]').forEach((el) => { el.textContent = s.store.name })
+    $$('[data-store-branch]').forEach((el) => { el.textContent = s.store.branch })
   }).catch(() => {})
 
   const chip = $('[data-source-chip]'), label = $('[data-source-label]')
   onSource((s) => {
     chip.dataset.source = s
-    label.textContent = s === 'api' ? 'Live API' : s === 'json' ? 'data.json' : 'Connecting'
+    label.textContent = s === 'api' ? 'Live' : s === 'json' ? 'Offline copy' : 'Connecting'
     chip.title = s === 'api' ? 'Data comes from the REST API (/api). Click to re-check.' : s === 'json' ? 'The API is not reachable here, so the page reads data.json directly. Click to retry the API.' : ''
   })
   chip.addEventListener('click', async () => {
     const s = await retryApi()
     toast(s === 'api' ? 'Connected to the REST API.' : 'API not reachable. Reading data.json in the browser.')
   })
+  $('[data-theme-toggle]')?.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark'
+    document.documentElement.setAttribute('data-bs-theme', next)
+    try { localStorage.setItem('theme', next) } catch { /* storage blocked */ }
+  })
+
   // Prime the source chip even on pages whose first call is slow.
   get('rates').catch(() => {})
 }
@@ -69,7 +78,7 @@ function initPalette() {
   document.body.appendChild(wrap)
   const input = $('.palette-input', wrap), list = $('.palette-list', wrap), hint = $('.palette-hint', wrap)
   let modal, results = [], sel = 0, seq = 0
-  const typeLabel = { order: 'Order', customer: 'Client', stock: 'Stock' }
+  const typeLabel = { order: 'Order', customer: 'Customer', stock: 'Stock' }
   const href = (r) => (r.type === 'order' ? `orders.html?open=${encodeURIComponent(r.id)}` : r.type === 'customer' ? `orders.html?q=${encodeURIComponent(r.title)}` : `stock.html?open=${encodeURIComponent(r.id)}`)
   const draw = () => {
     list.innerHTML = results.map((r, i) => `<li role="option" aria-selected="${i === sel}" data-i="${i}"><span class="p-type">${typeLabel[r.type]}</span><span><strong>${esc(r.title)}</strong><span class="p-sub">${esc(r.subtitle)}</span></span><span class="tnum">${r.value ? `₹${Math.round(r.value).toLocaleString('en-IN')}` : ''}</span></li>`).join('')

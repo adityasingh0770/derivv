@@ -11,50 +11,43 @@
 
 $dark-mode: false !default;
 
-// ---------------------------------------------------------------------------
-// Tola brand overrides
-// Set before Mazer's and Bootstrap's !default declarations below, so every
-// component Mazer ships (buttons, forms, tables, sidebar, badges) picks up
-// the brand without touching its markup. Colours come from the jeweller's
-// counter: velvet display trays, gold, and the white glass of the case.
-// ---------------------------------------------------------------------------
-$tola-velvet:      #5C1424;   // display-tray velvet: sidebar, primary actions
-$tola-velvet-600:  #6B1A2C;
-$tola-gold:        #C08A1E;   // metal: marks and fills only (2.9:1 on white)
-$tola-gold-ink:    #8A6410;   // gold that is legible as text (5.4:1 on white)
-$tola-ink:         #22161A;
-$tola-ink-2:       #6E5F63;   // secondary text (6.0:1 on white)
-$tola-line:        #EDE5E2;
-$tola-line-strong: #DCCFCB;
+// Tola overrides, set before Mazer's and Bootstrap's !default values.
+$tola-accent:      #7A1F2B;
+$tola-accent-600:  #6A1A25;
+$tola-gold:        #A87A1D;
+$tola-ink:         #1C1B19;
+$tola-ink-2:       #6B675F;
+$tola-line:        #E7E4DE;
+$tola-line-strong: #D6D2CA;
 
-$sidebar-width:    264px !default;
+$sidebar-width:    240px !default;
 
-$primary:          $tola-velvet-600;
+$primary:          $tola-accent;
 $secondary:        $tola-ink-2;
-$success:          #1C7C4A;
-$info:             #3A62B5;
-$warning:          #B7791F;
-$danger:           #C23A22;
+$success:          #2F7D5B;
+$info:             #3A5FA8;
+$warning:          #A8701D;
+$danger:           #B4382A;
 
-$body-bg:          #FFFFFF;
-$body-color:       #3D2F33;
+$body-bg:          #F6F5F2;
+$body-color:       #2B2A27;
 $headings-color:   $tola-ink;
-$headings-font-weight: 650;
+$headings-font-weight: 600;
 $text-muted:       $tola-ink-2;
 $body-secondary-color: $tola-ink-2;
 $body-emphasis-color:  $tola-ink;
 $border-color:     $tola-line;
 $border-radius:    .5rem;
 $border-radius-sm: .375rem;
-$border-radius-lg: .75rem;
+$border-radius-lg: .625rem;
 $link-decoration:  none;
 $font-size-base:   .9375rem;
 
 $input-border-color:       $tola-line-strong;
-$input-focus-border-color: $tola-gold;
-$input-btn-focus-color:    rgba($tola-gold, .35);
-$input-placeholder-color:  #9C8D91;
-$form-check-input-checked-bg-color: $tola-velvet-600;
+$input-focus-border-color: $tola-ink-2;
+$input-btn-focus-color:    rgba($tola-ink, .12);
+$input-placeholder-color:  #A29E95;
+$form-check-input-checked-bg-color: $tola-ink;
 
 $table-border-color:  $tola-line;
 $card-border-color:   $tola-line;
@@ -62,24 +55,23 @@ $dropdown-border-color: $tola-line;
 $modal-content-border-color: $tola-line;
 $offcanvas-border-color: $tola-line;
 
-$sidebar-bg:                  $tola-velvet;
-$sidebar-link-color:          #F1E4E6;
-$sidebar-link-hover-bg:       rgba(255, 255, 255, .08);
-$sidebar-link-hover-color:    #FFFFFF;
-$sidebar-submenu-color:       #F1E4E6;
-$sidebar-submenu-hover-color: #FFFFFF;
-$page-error-bg:               #FFFFFF;
+$sidebar-bg:                  #FFFFFF;
+$sidebar-link-color:          $tola-ink-2;
+$sidebar-link-hover-bg:       #F3F1ED;
+$sidebar-link-hover-color:    $tola-ink;
+$sidebar-submenu-color:       $tola-ink-2;
+$sidebar-submenu-hover-color: $tola-ink;
+$page-error-bg:               #F6F5F2;
 
 $theme-colors-light: (
-  'primary':   #F7EBEE,
-  'secondary': #F4F0EF,
-  'success':   #E6F2EC,
-  'danger':    #FBEAE6,
-  'warning':   #FBF1DF,
-  'info':      #E9EEF8,
-  'dark':      #ECE7E6
+  'primary':   #F5E9EA,
+  'secondary': #F1EFEB,
+  'success':   #E5F0EA,
+  'danger':    #F8E7E4,
+  'warning':   #F7EEDD,
+  'info':      #E7ECF5,
+  'dark':      #ECEAE5
 );
-
 
 
 // Mazer Variables
@@ -667,7 +659,7 @@ $aspect-ratios: (
 $font-family-sans-serif:      system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" !default;
 $font-family-monospace:       SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !default;
 // stylelint-enable value-keyword-case
-$font-family-base:            "Anek Latin", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !default;
+$font-family-base:            "DM Sans Variable", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !default;
 $font-family-code:            var(--#{$variable-prefix}font-monospace) !default;
 
 // $font-size-root effects the value of `rem`, which is used for as well font sizes, paddings and margins

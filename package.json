@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build && npm run prettify",
     "watch": "vite build --watch",
-    "prettify": "prettier --write 'dist/*.html'",
+    "prettify": "prettier --write \"dist/*.html\"",
     "preview": "vite preview",
     "data": "node scripts/generate-data.mjs"
   },
@@ -22,7 +22,7 @@
     "vite"
   ],
   "dependencies": {
-    "@fontsource-variable/anek-latin": "5.3.1",
+    "@fontsource-variable/dm-sans": "5.1.0",
     "apexcharts": "^3.44.0",
     "bootstrap": "5.3.3",
     "bootstrap-icons": "^1.10.5",

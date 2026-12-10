@@ -51,5 +51,9 @@ html[data-bs-theme="dark"] {
     
     // Additional dark-mode CSS
     @import "./mazer-dark";
+
+    // Tola components again, so they win over the dark Bootstrap layer above.
+    @import "./../../tola/shell";
+    @import "./../../tola/components";
     @import "~bootstrap/scss/utilities";
 }

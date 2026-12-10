@@ -2,34 +2,33 @@
 
 $dark-mode: true;
 
-// Tola, night: the velvet tray itself becomes the ground and gold glows on it.
-$tola-tray:        #140A0D;
-$tola-tray-raised: #1D1014;
-$tola-tray-line:   #36232A;
-$tola-tray-ink:    #F4ECEA;
-$tola-tray-ink-2:  #BFA9AD;
+$tola-tray:        #121211;
+$tola-tray-raised: #1A1A18;
+$tola-tray-line:   #2C2B28;
+$tola-tray-ink:    #EDEBE6;
+$tola-tray-ink-2:  #A29E95;
 
-$primary: #A8324D;  // velvet lifted so white text and the dark ground both read
+$primary: #B9475A;
 $theme-colors: (
   "primary":    $primary,
-  "secondary":  #8E777D,
-  "success":    #2E9E6A,
-  "info":       #4F78CF,
-  "warning":    #C9912F,
-  "danger":     #D9533A,
-  "light":      #3A2830,
-  "dark":       #0E0609
+  "secondary":  #8A867D,
+  "success":    #4FA67E,
+  "info":       #6F8FD6,
+  "warning":    #C9973F,
+  "danger":     #D9604F,
+  "light":      #2C2B28,
+  "dark":       #0E0E0D
 );
 $theme-colors-rgb: map-loop($theme-colors, to-rgb, "$value");
 
 $theme-colors-light: (
-  'primary':   #3A1620,
-  'secondary': #2A1B20,
-  'success':   #12301F,
-  'danger':    #3A1712,
-  'warning':   #33250F,
-  'info':      #172340,
-  'dark':      #2A1B20
+  'primary':   #33191D,
+  'secondary': #232320,
+  'success':   #14281F,
+  'danger':    #331814,
+  'warning':   #2E2412,
+  'info':      #18223A,
+  'dark':      #232320
 );
 
 $alert-colors: (
@@ -149,7 +148,7 @@ $page-auth-right-bg:    $tola-tray !default;
 $page-error-bg:         $body-bg;
 
 
-$link-color:                              #E2B457; // gold reads on the tray; rose would not
+$link-color:                              #EDEBE6;
 $link-shade-percentage:                   -20%;
 $link-hover-color:                        shift-color($link-color, $link-shade-percentage);
 
