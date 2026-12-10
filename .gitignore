@@ -12,3 +12,5 @@ dist.zip
 .pnp.*
 dist/*
 template.zip
+# Vercel
+.vercel
