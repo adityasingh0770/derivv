@@ -20,7 +20,7 @@ All people, the store (Kanaka Jewellers, Vijayawada) and transactions are fictio
 | **Orders** (`/orders`) | 1,400+ invoices. Search by invoice, customer, phone digits, SKU or HUID; filter by period, status, channel and payment mode; sort; paginate. Opening a row re-prices the invoice from its stored line inputs and shows whether it matches the stored total. | `GET /api/orders`, `GET /api/orders/{id}` |
 | **Stock** (`/stock`) | Every tagged piece valued at the current board rate, with Mazer's bundled simple-datatables for search, sort and paging. Item drawer. | `GET /api/inventory`, `GET /api/inventory/{sku}` |
 | **Search** (Ctrl/Cmd + K) | Command palette across orders, customers and stock. | `GET /api/search` |
-| **404** | Branded. | n/a |
+| **404** | Branded (`src/404.html`, served by Vercel for unknown paths). | n/a |
 
 Light and dark themes, both validated; layouts down to 375 px.
 
