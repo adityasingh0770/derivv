@@ -1,9 +1,5 @@
 [
   {
-    "name": "Counter",
-    "isTitle": true
-  },
-  {
     "name": "Overview",
     "url": "index.html",
     "icon": "grid-1x2"
@@ -12,10 +8,6 @@
     "name": "Estimate",
     "url": "estimator.html",
     "icon": "calculator"
-  },
-  {
-    "name": "Records",
-    "isTitle": true
   },
   {
     "name": "Orders",

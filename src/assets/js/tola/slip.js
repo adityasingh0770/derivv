@@ -57,7 +57,7 @@ export function renderSlip(priced, opts = {}) {
     ${t.roundOff ? `<div class="slip-row"><span>Round off</span><span>${t.roundOff > 0 ? '+' : '−'} ${inr2(Math.abs(t.roundOff))}</span></div>` : ''}
     <div class="slip-pay"><span class="pay-label">${t.payable < 0 ? 'We pay you' : 'Payable'}</span><span class="pay-fig tnum">${inr(Math.abs(t.payable))}</span></div>
     ${buildup(t)}
-    ${flagItems.length ? `<ul class="slip-flags">${flagItems.map(([c, m]) => `<li class="${c}">${esc(m)}</li>`).join('')}</ul>` : ''}` : ''}
+    ${flagItems.length ? `<ul class="slip-flags">${flagItems.map(([c, m]) => `<li class="${c}"><i class="bi bi-${c === 'ok' ? 'check-circle-fill' : c === 'bad' ? 'x-octagon-fill' : 'exclamation-triangle-fill'}" aria-hidden="true"></i><span>${esc(m)}</span></li>`).join('')}</ul>` : ''}` : ''}
     ${opts.footer ? `<p class="slip-note">${esc(opts.footer)}</p>` : ''}
   </article>`
 }

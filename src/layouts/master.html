@@ -10,7 +10,6 @@
     <meta name="description" content="Tola: a jewellery store back office. Live board rates, estimates with the real GST and hallmark maths, orders and stock.">
     <link rel="stylesheet" href="assets/scss/app.scss">
     <link rel="stylesheet" href="assets/scss/themes/dark/app-dark.scss">
-    <link rel="stylesheet" href="assets/extensions/toastify-js/src/toastify.css">
     {% block styles %}{% endblock %}
     <link rel="shortcut icon" href="assets/static/images/logo/favicon.svg" type="image/x-icon">
     <link rel="shortcut icon" href="assets/static/images/logo/favicon.png" type="image/png">
@@ -48,7 +47,6 @@
         <a href="{{ item.url }}"{% if item.url == filename %} aria-current="page"{% endif %}><i class="bi bi-{{ item.icon }}"></i><span>{{ item.short or item.name }}</span></a>{% endif %}{% endfor %}
     </nav>
     <script src="assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js"></script>
-    <script src="assets/extensions/toastify-js/src/toastify.js"></script>
 
     {% if isDev %}
     <script src="assets/js/app.js" type="module"></script>

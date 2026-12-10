@@ -8,8 +8,122 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
 /** Phone-width check for chart label density. */
 export const isNarrow = () => matchMedia('(max-width: 575.98px)').matches
 
-export function toast(text, { duration = 3200 } = {}) {
-  if (window.Toastify) window.Toastify({ text, duration, gravity: 'bottom', position: 'right', stopOnFocus: true, escapeMarkup: true }).showToast()
+export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// ------------------------------------------------------------- toasts
+// Slide in, show a countdown bar, pause on hover, close on click or swipe.
+const TOAST_ICON = { info: 'info-circle-fill', success: 'check-circle-fill', error: 'exclamation-octagon-fill', warn: 'exclamation-triangle-fill' }
+let toastHost
+export function toast(text, { type = 'info', duration = 3600 } = {}) {
+  if (!toastHost) {
+    toastHost = document.createElement('div')
+    toastHost.className = 'toast-host'
+    document.body.appendChild(toastHost)
+  }
+  const el = document.createElement('div')
+  el.className = `t-toast is-${type}`
+  el.setAttribute('role', type === 'error' ? 'alert' : 'status')
+  el.style.setProperty('--d', `${duration}ms`)
+  el.innerHTML = `<span class="t-toast-icon" aria-hidden="true"><i class="bi bi-${TOAST_ICON[type] ?? TOAST_ICON.info}"></i></span><span class="t-toast-text"></span><button type="button" class="t-toast-x" aria-label="Dismiss"><i class="bi bi-x-lg"></i></button><span class="t-toast-bar" aria-hidden="true"></span>`
+  el.querySelector('.t-toast-text').textContent = text
+  toastHost.appendChild(el)
+  while (toastHost.children.length > 3) toastHost.firstElementChild.remove()
+
+  const close = () => {
+    if (el.classList.contains('is-leaving')) return
+    el.classList.add('is-leaving')
+    if (reducedMotion()) return el.remove()
+    el.addEventListener('animationend', () => el.remove(), { once: true })
+    setTimeout(() => el.remove(), 600)
+  }
+  el.querySelector('.t-toast-bar').addEventListener('animationend', close)
+  el.querySelector('.t-toast-x').addEventListener('click', close)
+
+  // swipe sideways to dismiss
+  let x0 = null
+  el.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) { x0 = e.clientX; el.setPointerCapture(e.pointerId) } })
+  el.addEventListener('pointermove', (e) => { if (x0 !== null) { el.style.translate = `${e.clientX - x0}px 0`; el.style.opacity = String(1 - Math.min(1, Math.abs(e.clientX - x0) / 160)) } })
+  el.addEventListener('pointerup', (e) => {
+    if (x0 === null) return
+    const dx = e.clientX - x0; x0 = null
+    if (Math.abs(dx) > 70) { el.style.setProperty('--out', `${dx > 0 ? 120 : -120}%`); close() } else { el.style.translate = ''; el.style.opacity = '' }
+  })
+}
+
+// ------------------------------------------------------------- number motion
+const easeOut = (t) => 1 - Math.pow(1 - t, 3)
+
+/** Split "₹3.06 Cr" into a number and a formatter that rebuilds the same shape. */
+function parseFigure(text) {
+  const m = /\d[\d,]*(?:\.\d+)?/.exec(text)
+  if (!m) return null
+  const raw = m[0], decimals = (raw.split('.')[1] ?? '').length, grouped = raw.includes(',')
+  const pre = text.slice(0, m.index), post = text.slice(m.index + raw.length)
+  const fmt = (v) => pre + (grouped ? v.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : v.toFixed(decimals)) + post
+  return { value: parseFloat(raw.replace(/,/g, '')), fmt }
+}
+
+/** Animate a text node (or element) from one number to another. */
+export function tween(node, from, to, fmt, ms = 650) {
+  if (!node) return
+  cancelAnimationFrame(node._tw)
+  if (reducedMotion() || from === to || !Number.isFinite(from)) { node.textContent = fmt(to); return }
+  const t0 = performance.now()
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / ms)
+    node.textContent = fmt(from + (to - from) * easeOut(k))
+    if (k < 1) node._tw = requestAnimationFrame(step)
+  }
+  node._tw = requestAnimationFrame(step)
+}
+
+/**
+ * Replace a container's HTML and count its figures up: from zero the first
+ * time, from the previous value afterwards, with a green/red flash on change.
+ */
+export function swapFigures(el, html, sel = '.figure-num, .rb-fig') {
+  const first = !el.dataset.counted
+  const before = $$(sel, el).map((f) => parseFigure(f.firstChild?.nodeValue ?? '')?.value)
+  el.innerHTML = html
+  el.dataset.counted = '1'
+  $$(sel, el).forEach((f, i) => {
+    const node = f.firstChild
+    if (!node || node.nodeType !== 3) return
+    const p = parseFigure(node.nodeValue)
+    if (!p) return
+    const from = first ? 0 : before[i]
+    if (from === undefined || from === p.value) return
+    if (!first) { f.classList.remove('flash-up', 'flash-down'); void f.offsetWidth; f.classList.add(p.value > from ? 'flash-up' : 'flash-down') }
+    tween(node, from, p.value, p.fmt, first ? 800 : 500)
+  })
+}
+
+/** Grow `.bar-fill[data-w]` bars from zero on the next frame. */
+export function growBars(root = document) {
+  requestAnimationFrame(() => requestAnimationFrame(() => $$('.bar-fill[data-w]', root).forEach((b) => { b.style.width = `${b.dataset.w}%` })))
+}
+
+// ------------------------------------------------------------- segmented controls: sliding thumb
+function initSegs() {
+  $$('.seg').forEach((seg) => {
+    const thumb = document.createElement('span')
+    thumb.className = 'seg-thumb'
+    thumb.setAttribute('aria-hidden', 'true')
+    seg.prepend(thumb)
+    seg.classList.add('has-thumb')
+    const place = () => {
+      const b = seg.querySelector('button[aria-pressed="true"]')
+      if (!b) { thumb.style.opacity = '0'; return }
+      thumb.style.opacity = '1'
+      thumb.style.transform = `translateX(${b.offsetLeft}px)`
+      thumb.style.width = `${b.offsetWidth}px`
+    }
+    place()
+    requestAnimationFrame(() => seg.classList.add('is-ready'))
+    new MutationObserver(place).observe(seg, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] })
+    addEventListener('resize', place)
+    document.fonts?.ready.then(place)
+  })
 }
 
 /** Resolve the design tokens for libraries that need real colour strings (ApexCharts). */
@@ -25,7 +139,7 @@ export function onTheme(fn) {
 }
 
 export function errorBox(el, err, retry) {
-  el.innerHTML = `<div class="state-box" role="alert"><div class="state-title">Could not load this</div><div>${esc(err?.message ?? 'Unknown error')}</div>${retry ? '<button class="btn btn-outline-secondary mt-3" data-retry>Try again</button>' : ''}</div>`
+  el.innerHTML = `<div class="state-box is-error" role="alert"><span class="state-icon" aria-hidden="true"><i class="bi bi-wifi-off"></i></span><div class="state-title">Couldn't load this</div><div>${esc(err?.message ?? 'Unknown error')}</div>${retry ? '<button class="btn btn-outline-secondary mt-3" data-retry><i class="bi bi-arrow-clockwise"></i> Try again</button>' : ''}</div>`
   if (retry) el.querySelector('[data-retry]').addEventListener('click', retry)
 }
 
@@ -51,11 +165,14 @@ function initShell() {
   })
   chip.addEventListener('click', async () => {
     const s = await retryApi()
-    toast(s === 'api' ? 'Connected to the REST API.' : 'API not reachable. Reading data.json in the browser.')
+    toast(s === 'api' ? 'Connected. Showing live data.' : 'Server not reachable. Showing the saved copy.', { type: s === 'api' ? 'success' : 'warn' })
   })
   $('[data-theme-toggle]')?.addEventListener('click', () => {
-    const next = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark'
-    document.documentElement.setAttribute('data-bs-theme', next)
+    const root = document.documentElement
+    const next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark'
+    root.classList.add('theme-anim')
+    root.setAttribute('data-bs-theme', next)
+    setTimeout(() => root.classList.remove('theme-anim'), 450)
     try { localStorage.setItem('theme', next) } catch { /* storage blocked */ }
   })
 
@@ -111,3 +228,4 @@ function initPalette() {
 
 initShell()
 initPalette()
+initSegs()

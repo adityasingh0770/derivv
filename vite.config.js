@@ -44,7 +44,6 @@ const modulesToCopy = {
     apexcharts: true,
     "perfect-scrollbar": true,
     "simple-datatables": true,
-    "toastify-js": false,
 }
 
 const copyModules = Object.keys(modulesToCopy).map(moduleName => {

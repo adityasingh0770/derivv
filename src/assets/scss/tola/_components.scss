@@ -102,6 +102,11 @@
     &[aria-pressed="true"], &[aria-selected="true"] { background: var(--t-sel-bg); color: var(--t-sel-ink); }
   }
 }
+// sliding selection thumb (positioned by ui.js)
+.seg.has-thumb { position: relative; isolation: isolate; }
+.seg-thumb { position: absolute; top: 2px; bottom: 2px; left: 0; width: 0; border-radius: 6px; background: var(--t-sel-bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); z-index: -1; pointer-events: none; opacity: 0; }
+.seg.is-ready .seg-thumb { transition: transform .34s cubic-bezier(.3, 1.25, .45, 1), width .34s cubic-bezier(.3, 1.25, .45, 1), opacity .2s; }
+.seg.has-thumb button[aria-pressed="true"], .seg.has-thumb button[aria-pressed="true"]:hover { background: transparent; color: var(--t-sel-ink); }
 @media (max-width: 767.98px) {
   .page-actions .seg, .filters .seg { display: flex; width: 100%; button { flex: 1 1 0; padding: 0 4px; min-height: 32px; } }
 }
@@ -274,12 +279,12 @@
   .slip-row { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; font-size: .875rem; font-variant-numeric: tabular-nums; span:first-child { color: #57534C; } &.sub-total { border-top: 1px solid var(--t-paper-line); margin-top: 8px; padding-top: 8px; font-weight: 600; } &.less span:last-child { color: #2F7D5B; } }
   .slip-row:first-of-type { margin-top: 10px; }
   .slip-pay { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1.5px solid var(--t-paper-ink); .pay-label { font-weight: 600; font-size: .9375rem; } .pay-fig { font-size: 1.875rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; } }
-  .slip-flags { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: .75rem; line-height: 1.45; li { padding: 7px 10px; border-radius: 6px; background: #F7EEDD; color: #6B4A0A; } li.bad { background: #F8E7E4; color: #8E2A17; } li.ok { background: #E5F0EA; color: #1F5E41; } }
+  .slip-flags { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: .75rem; line-height: 1.45; li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 7px; background: #F7EEDD; color: #6B4A0A; } li.bad { background: #F8E7E4; color: #8E2A17; } li.ok { background: #E5F0EA; color: #1F5E41; } }
   .slip-note { margin: 12px 0 0; font-size: .6875rem; color: #8A857B; }
 }
 .buildup { margin: 16px 0 4px; .segbar { height: 8px; border-radius: 4px; gap: 1px; } .legend { margin-top: 8px; font-size: .75rem; color: #57534C; li { gap: 5px; } b { color: #1C1B19; } } }
 .slip-empty { padding: 28px 0; text-align: center; font-size: .875rem; color: #6B675F; }
-.invalid-box { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: #F8E7E4; color: #8E2A17; font-size: .8125rem; }
+.invalid-box { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: #F8E7E4; color: #8E2A17; font-size: .8125rem; i { margin-top: 1px; } }
 .sticky-pay { display: none; }
 @media (max-width: 1199.98px) {
   .sticky-pay { display: flex; position: sticky; bottom: calc(var(--t-tabbar) + env(safe-area-inset-bottom) + 10px); z-index: 15; justify-content: space-between; align-items: center; margin: 16px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--t-ink); color: var(--t-bg); box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .35); font-size: .875rem;
@@ -304,8 +309,6 @@
 .palette-foot { display: flex; gap: 14px; padding: 9px 16px; border-top: 1px solid var(--t-line); font-size: .75rem; color: var(--t-ink-3); background: var(--t-sunk); }
 @media (hover: none) { .palette-foot { display: none; } }
 
-.toastify { font-family: inherit; font-size: .875rem; font-weight: 500; border-radius: 9px !important; background: var(--t-ink) !important; color: var(--t-bg) !important; box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .3) !important; padding: 11px 15px !important; }
-@media (max-width: 1199.98px) { .toastify { bottom: calc(var(--t-tabbar) + 12px) !important; } }
 
 // ---------------------------------------------------------------- 404
 #error#error { background: var(--t-bg); min-height: 100vh; .error-page { padding-top: 18vh; } .err-code { font-size: 4.5rem; font-weight: 700; color: var(--t-ink-3); line-height: 1; letter-spacing: -0.04em; } .error-title { font-size: 1.5rem; font-weight: 600; } }

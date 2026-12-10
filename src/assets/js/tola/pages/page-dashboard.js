@@ -1,9 +1,10 @@
 import '../ui.js'
 import { get } from '../api.js'
-import { $, $$, errorBox, tokens, isNarrow } from '../ui.js'
+import { $, $$, errorBox, tokens, isNarrow, swapFigures, growBars } from '../ui.js'
 import { esc, inr, inrShort, int, g1, signed, arrow, keyLabel, monthLabel, dateShort, statusLabel } from '../format.js'
 
 const RANGE_NAME = { today: 'today', '7d': 'the last 7 days', '30d': 'the last 30 days', '90d': 'the last 90 days', '12m': 'the last 12 months' }
+const PREV_SHORT = { today: 'vs yesterday', '7d': 'vs prior 7 days', '30d': 'vs prior 30 days', '90d': 'vs prior 90 days', '12m': 'vs prior year' }
 const PREV_NAME = { today: 'yesterday at this hour', '7d': 'the 7 days before', '30d': 'the 30 days before', '90d': 'the 90 days before', '12m': 'the year before' }
 let range = new URLSearchParams(location.search).get('range') || '30d'
 let last = null
@@ -18,9 +19,9 @@ async function loadRates() {
     const cells = $$('#rateboard .rate')
     RATES.forEach(([key, label, fine, unit], i) => {
       const ch = r.change[key]
-      cells[i].innerHTML = `<div class="rb-label">${label} <span class="stamp">${fine}</span></div>
+      swapFigures(cells[i], `<div class="rb-label">${label} <span class="stamp">${fine}</span></div>
         <span class="rb-fig tnum">${int(r.board[key])}<span class="rb-unit">₹/${unit}</span></span>
-        <span class="rb-delta ${ch.abs > 0 ? 'up' : ch.abs < 0 ? 'down' : ''}">${arrow(ch.abs)} ${signed(ch.pct, '%', 2)} vs yesterday</span>`
+        <span class="rb-delta ${ch.abs > 0 ? 'up' : ch.abs < 0 ? 'down' : ''}">${arrow(ch.abs)} ${signed(ch.pct, '%', 2)} today</span>`, '.rb-fig')
     })
     const spot = r.change.spotK24
     $('#rateboard .rb-head').innerHTML = `<strong>Board rate</strong>
@@ -45,15 +46,13 @@ function headline(d) {
   $('#finding').textContent = title
   const parts = []
   if (peak?.sales && range !== 'today') parts.push(`Best ${peak.unit}: ${peak.unit === 'month' ? monthLabel(peak.key) : keyLabel(peak.key)} at ${inrShort(peak.sales)}${peak.events?.length ? `, around ${peak.events.join(' and ')}` : ''}.`)
-  if (k.conversion.value !== null) parts.push(`${k.conversion.value}% of estimates became bills.`)
-  if (d.lowStock?.length) parts.push(`${d.lowStock.map((l) => l.label).join(' and ')} stock is below the reorder level.`)
   $('#lede').textContent = parts.join(' ')
 }
 
 // ------------------------------------------------------------------ kpis
 function kpis(d) {
   const k = d.kpis
-  const delta = (o, unit = '%') => (o.changePct === null ? `<span>no earlier period to compare</span>` : `${arrow(o.changePct)} ${signed(o.changePct, unit)} <span>vs ${PREV_NAME[range]}</span>`)
+  const delta = (o, unit = '%') => (o.changePct === null ? `<span>no earlier data</span>` : `${arrow(o.changePct)} ${signed(o.changePct, unit)} <span>${PREV_SHORT[range]}</span>`)
   const cls = (o) => (o.changePct > 0 ? 'up' : o.changePct < 0 ? 'down' : '')
   const items = [
     ['Sales', inrShort(k.sales.value), k.sales, ''],
@@ -62,7 +61,7 @@ function kpis(d) {
     ['Gold sold', `${int(Math.round(k.goldGrams.value))}<small>g</small>`, k.goldGrams, ''],
     ['Estimate to bill', k.conversion.value === null ? '–' : `${k.conversion.value}<small>%</small>`, k.conversion, 'pts'],
   ]
-  $('#kpis').innerHTML = items.map(([label, fig, o, unit]) => `<div class="kpi"><div class="kpi-label">${label}</div><span class="kpi-fig figure-num tnum">${fig}</span><div class="kpi-delta ${cls(o)}">${o.changePct === null && label === 'Estimate to bill' ? `<span>${range === '12m' ? 'estimates kept 120 days' : 'no earlier period'}</span>` : delta(o, unit === 'pts' ? ' pts' : '%')}</div></div>`).join('')
+  swapFigures($('#kpis'), items.map(([label, fig, o, unit]) => `<div class="kpi"><div class="kpi-label">${label}</div><span class="kpi-fig figure-num tnum">${fig}</span><div class="kpi-delta ${cls(o)}">${o.changePct === null && label === 'Estimate to bill' ? `<span>${range === '12m' ? 'estimates kept 120 days' : 'no earlier period'}</span>` : delta(o, unit === 'pts' ? ' pts' : '%')}</div></div>`).join(''), '.kpi-fig')
 }
 
 // ------------------------------------------------------------------ charts
@@ -124,7 +123,7 @@ function rateChartRender(d) {
 }
 
 // ------------------------------------------------------------------ lists
-const barRows = (rows, name, val, share, sub, color) => rows.map((r) => `<li class="bar-row"><div class="bar-top"><span class="bar-name" title="${esc(name(r))}">${esc(name(r))}</span><span class="bar-val tnum">${val(r)}${sub ? `<small>${sub(r)}</small>` : ''}</span></div><span class="bar-track"><span class="bar-fill" style="width:${Math.min(100, Math.max(0, share(r)))}%${color ? `;background:${color}` : ''}"></span></span></li>`).join('')
+const barRows = (rows, name, val, share, sub, color) => rows.map((r) => `<li class="bar-row"><div class="bar-top"><span class="bar-name" title="${esc(name(r))}">${esc(name(r))}</span><span class="bar-val tnum">${val(r)}${sub ? `<small>${sub(r)}</small>` : ''}</span></div><span class="bar-track"><span class="bar-fill" data-w="${Math.min(100, Math.max(0, share(r))).toFixed(1)}" style="width:0${color ? `;background:${color}` : ''}"></span></span></li>`).join('')
 
 function lists(d) {
   const maxCat = Math.max(...d.categoryMix.map((c) => c.value), 1)
@@ -161,7 +160,7 @@ async function load() {
   document.querySelector('main').classList.add('is-loading')
   try {
     last = await get('dashboard', { range })
-    headline(last); kpis(last); lists(last)
+    headline(last); kpis(last); lists(last); growBars()
     salesChartRender(last); rateChartRender(last)
   } catch (e) {
     errorBox($('#kpis'), e, load)

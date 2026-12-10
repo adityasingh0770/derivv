@@ -1,0 +1,156 @@
+// Motion: short, eased, and switched off by prefers-reduced-motion (see _shell).
+$spring: cubic-bezier(.3, 1.35, .45, 1);
+
+@keyframes t-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes t-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes t-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes t-pop { 0% { opacity: 0; transform: scale(.5); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes t-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes t-spin-in { from { opacity: 0; transform: rotate(-90deg) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes t-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--t-good) 55%, transparent); } 80%, 100% { box-shadow: 0 0 0 6px transparent; } }
+@keyframes t-flash-up { 0% { background: color-mix(in srgb, var(--t-good) 22%, transparent); } 100% { background: transparent; } }
+@keyframes t-flash-down { 0% { background: color-mix(in srgb, var(--t-bad) 20%, transparent); } 100% { background: transparent; } }
+@keyframes t-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes t-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes t-toast-in { from { opacity: 0; transform: translateY(18px) scale(.95); } to { opacity: 1; transform: none; } }
+@keyframes t-toast-out { to { opacity: 0; transform: translateX(var(--out, 28px)) scale(.96); } }
+
+// ---------------------------------------------------------------- page entrance
+#content > :not(.offcanvas):not(.sticky-pay) { animation: t-rise .5s var(--t-ease) both; }
+@for $i from 1 through 10 {
+  #content > :nth-child(#{$i}):not(.offcanvas):not(.sticky-pay) { animation-delay: #{($i - 1) * 55}ms; }
+}
+
+// cards, rows and bars arrive in a quick cascade
+.kpi { animation: t-rise .45s var(--t-ease) backwards; }
+.bar-row, .person-row, .karigar, .saved-list li { animation: t-fade .35s ease both; }
+.tbl tbody tr, .dataTable-table tbody tr { animation: t-fade .3s ease both; }
+@for $i from 1 through 12 {
+  .kpi:nth-child(#{$i}) { animation-delay: #{($i - 1) * 45}ms; }
+  .bar-row:nth-child(#{$i}), .person-row:nth-child(#{$i}), .karigar:nth-child(#{$i}) { animation-delay: #{($i - 1) * 40}ms; }
+  .tbl tbody tr:nth-child(#{$i}), .dataTable-table tbody tr:nth-child(#{$i}) { animation-delay: #{($i - 1) * 22}ms; }
+}
+.kpi.skeleton, .kpi[aria-hidden="true"] { animation: none; }
+.segbar { transform-origin: left center; animation: t-grow-x .7s var(--t-ease) both; }
+.bar-fill { transition: width .8s var(--t-ease); }
+
+// figures that changed flash once
+.flash-up, .flash-down { border-radius: 4px; margin-left: -4px !important; margin-right: -4px !important; padding: 0 4px; }
+.flash-up { animation: t-flash-up 1.4s ease; }
+.flash-down { animation: t-flash-down 1.4s ease; }
+
+// live dot breathes
+.source-chip[data-source="api"]::before, .rb-state[data-s="open"]::before { animation: t-pulse 2.4s ease-out infinite; }
+
+// ---------------------------------------------------------------- touch feedback
+.btn, .chip, .seg button, .icon-btn, .search-trigger, .source-chip, .tabbar a, .sidebar-link, .page-link {
+  transition-property: transform, background-color, color, border-color, box-shadow, opacity;
+  transition-duration: .16s;
+  transition-timing-function: ease;
+}
+.btn:active, .chip:active, .seg button:active, .icon-btn:active, .search-trigger:active, .source-chip:active, .page-link:active { transform: scale(.96); }
+.tabbar a:active i { transform: scale(.85); }
+.tabbar a i { transition: transform .15s ease; display: inline-block; }
+.tabbar a[aria-current="page"] i { animation: t-pop .45s .15s $spring both; }
+.kpi { transition: border-color .2s, box-shadow .2s, transform .2s var(--t-ease); }
+@media (hover: hover) {
+  .kpi:hover { border-color: var(--t-line-strong); transform: translateY(-2px); box-shadow: 0 6px 16px -10px rgba(28, 27, 25, .25); }
+  .sidebar-link:hover i { transform: translateX(1px); }
+}
+.sidebar-link i { transition: transform .2s var(--t-ease), color .2s; }
+.tbl tbody tr td { transition: background-color .15s; }
+.icon-btn .bi { animation: t-spin-in .45s var(--t-ease); }
+
+// theme switch cross-fades instead of snapping
+.theme-anim, .theme-anim *, .theme-anim *::before, .theme-anim *::after {
+  transition: background-color .4s ease, color .4s ease, border-color .4s ease, fill .4s ease, stroke .4s ease !important;
+}
+
+// ---------------------------------------------------------------- loading placeholders
+.fig-box:empty, .bars:empty, .list-plain:empty, #karigars:empty, #karat-mix:empty {
+  background: linear-gradient(90deg, var(--t-sunk), var(--t-hover), var(--t-sunk));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 8px;
+}
+.bars:empty, .list-plain:empty, #karigars:empty { min-height: 150px; }
+#karat-mix:empty { min-height: 24px; }
+.is-loading { transition: opacity .2s ease; }
+
+// ---------------------------------------------------------------- drawers and search
+.offcanvas { --bs-offcanvas-transition: transform .38s cubic-bezier(.2, .8, .2, 1); }
+.offcanvas-body > * { animation: t-rise .4s .08s var(--t-ease) both; }
+.palette-modal.fade .modal-dialog { transform: translateY(-8px) scale(.97); transition: transform .24s $spring; }
+.palette-modal.show .modal-dialog { transform: none; }
+.palette-list li { animation: t-fade .2s ease both; }
+
+// ---------------------------------------------------------------- inline alerts
+.anim-in { animation: t-drop .4s var(--t-ease) both; }
+.slip-flags.anim-in li { animation: t-drop .4s var(--t-ease) both; }
+@for $i from 1 through 4 { .slip-flags.anim-in li:nth-child(#{$i}) { animation-delay: #{($i - 1) * 70}ms; } }
+.slip-flags li i { flex: none; margin-top: 1px; }
+.slip-flags.anim-in li i { animation: t-pop .45s .15s $spring both; }
+.invalid-box.anim-in { animation: t-drop .35s var(--t-ease) both, t-shake .45s .1s ease; }
+.field-error:not([hidden]) { animation: t-drop .3s var(--t-ease) both; }
+.form-control.is-invalid { animation: t-shake .4s ease; }
+.state-box.is-error { animation: t-rise .4s var(--t-ease) both; }
+.state-icon {
+  display: inline-grid; place-items: center; width: 42px; height: 42px; margin-bottom: 10px; border-radius: 50%;
+  background: color-mix(in srgb, var(--t-bad) 12%, transparent); color: var(--t-bad); font-size: 1.1rem;
+  animation: t-pop .5s .1s $spring both;
+}
+
+// ---------------------------------------------------------------- toasts
+.toast-host {
+  position: fixed; z-index: 2000; right: 20px; bottom: 20px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  pointer-events: none;
+}
+@media (max-width: 1199.98px) {
+  .toast-host { left: 12px; right: 12px; bottom: calc(var(--t-tabbar) + env(safe-area-inset-bottom) + 12px); align-items: stretch; }
+}
+.t-toast {
+  --c: #86A2E0;
+  pointer-events: auto;
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  min-width: 280px; max-width: 400px;
+  padding: 10px 8px 12px 11px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 12px;
+  background: #1F1E1C; color: #F3F1EC;
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .12);
+  font-size: .875rem; font-weight: 500; line-height: 1.4;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  animation: t-toast-in .45s $spring both;
+  &.is-success { --c: #5FB58C; }
+  &.is-error { --c: #EE7B69; animation: t-toast-in .45s $spring both, t-shake .45s .4s ease; }
+  &.is-warn { --c: #E0AE57; }
+  &.is-leaving { animation: t-toast-out .28s ease forwards; }
+  @media (max-width: 1199.98px) { min-width: 0; max-width: none; }
+}
+.t-toast-icon {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); font-size: .95rem;
+  i { animation: t-pop .5s .12s $spring both; }
+  .bi::before { vertical-align: 0 !important; }
+}
+.t-toast-x {
+  display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px;
+  background: transparent; color: inherit; opacity: .55; font-size: .8rem;
+  &:hover { opacity: 1; background: rgba(255, 255, 255, .08); }
+  .bi::before { vertical-align: 0 !important; }
+}
+.t-toast-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--c); opacity: .85; transform-origin: left center;
+  animation: t-countdown var(--d, 3600ms) linear forwards;
+}
+.t-toast:hover .t-toast-bar, .t-toast:focus-within .t-toast-bar { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  // keep the countdown working so toasts still close on their own
+  .t-toast .t-toast-bar { animation-duration: var(--d, 3600ms) !important; }
+}

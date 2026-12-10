@@ -1,6 +1,6 @@
 import '../ui.js'
 import { get, post, ApiError } from '../api.js'
-import { $, $$, toast } from '../ui.js'
+import { $, $$, toast, tween } from '../ui.js'
 import { esc, inr, dateShort, timeOf } from '../format.js'
 import { priceEstimate, validateLine, DEFAULT_SETTINGS, PURITIES } from '../core/pricing.js'
 import { renderSlip } from '../slip.js'
@@ -18,7 +18,7 @@ const fromPreset = (p) => ({ ...blank(), ...Object.fromEntries(Object.entries(p)
 
 let state = { lines: [fromPreset(PRESETS[0].line)], oldGold: { weight: '', fineness: '916', deductionPct: '2' }, discount: '', customer: '' }
 let board = null, locked = null
-let lastPriced = null, lastErrors = []
+let lastPriced = null, lastErrors = [], lastPay = null, lastFlagKey = '', lastBad = false
 
 const num = (v) => { const n = parseFloat(String(v).replace(/,/g, '')); return Number.isFinite(n) ? n : 0 }
 const rates = () => locked ?? board
@@ -69,8 +69,17 @@ function compute() {
   priced.lines.forEach((pl, i) => { pl.name = ready[i].name })
   lastPriced = { priced, ready }
   const bad = errs.some((e) => e.length)
-  $('#slip').innerHTML = (bad ? '<div class="invalid-box" role="alert">Fix the highlighted fields. Items with errors are left out of the slip.</div>' : '') + renderSlip(priced, { id: 'Estimate', when: Date.now(), customer: state.customer, rates: { ...r, revisedAt: r.revisedAt }, footer: `Valid today at the ${r.revisedAt} board rate. Prices change when the board rate does.` })
-  $('#sticky-fig').textContent = inr(priced.totals.payable)
+  $('#slip').innerHTML = (bad ? '<div class="invalid-box" role="alert"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i><span>Fix the highlighted fields. Items with errors are left out of the slip.</span></div>' : '') + renderSlip(priced, { id: 'Estimate', when: Date.now(), customer: state.customer, rates: { ...r, revisedAt: r.revisedAt }, footer: `Valid today at the ${r.revisedAt} board rate. Prices change when the board rate does.` })
+  // Roll the payable figure instead of jumping, and animate alerts only when they first appear.
+  const pay = priced.totals.payable
+  tween($('#slip .pay-fig'), lastPay === null ? pay : Math.abs(lastPay), Math.abs(pay), (v) => inr(Math.round(v)), 380)
+  tween($('#sticky-fig'), lastPay === null ? pay : lastPay, pay, (v) => inr(Math.round(v)), 380)
+  lastPay = pay
+  const flagKey = $$('#slip .slip-flags li').map((li) => li.textContent).join('|')
+  if (flagKey && flagKey !== lastFlagKey) $('#slip .slip-flags')?.classList.add('anim-in')
+  lastFlagKey = flagKey
+  if (bad && !lastBad) $('#slip .invalid-box')?.classList.add('anim-in')
+  lastBad = bad
   $('#save').disabled = !ready.length
 }
 
@@ -94,15 +103,15 @@ $('#presets').addEventListener('click', (e) => { const b = e.target.closest('[da
 const bind = (sel, fn) => $(sel).addEventListener('input', (e) => { fn(e.target.value); compute() })
 bind('#og-wt', (v) => (state.oldGold.weight = v)); bind('#og-fine', (v) => (state.oldGold.fineness = v)); bind('#og-ded', (v) => (state.oldGold.deductionPct = v)); bind('#discount', (v) => (state.discount = v)); bind('#cust', (v) => (state.customer = v))
 $('#og-fine').addEventListener('change', (e) => { state.oldGold.fineness = e.target.value; compute() })
-$('#reset').addEventListener('click', () => { state = { lines: [blank()], oldGold: { weight: '', fineness: '916', deductionPct: '2' }, discount: '', customer: '' }; $('#est-form').reset(); $('#og-ded').value = '2'; renderLines(); compute(); toast('Cleared.') })
+$('#reset').addEventListener('click', () => { state = { lines: [blank()], oldGold: { weight: '', fineness: '916', deductionPct: '2' }, discount: '', customer: '' }; $('#est-form').reset(); $('#og-ded').value = '2'; renderLines(); compute(); toast('Estimate cleared.') })
 $('#print').addEventListener('click', () => window.print())
 $('#lock-rate').addEventListener('change', (e) => { locked = e.target.checked ? { ...board } : null; $('#lock-label').textContent = locked ? `Rate locked at ${locked.revisedAt}` : 'Lock this rate'; compute() })
 
 $('#copy').addEventListener('click', async () => {
-  if (!lastPriced?.ready.length) return toast('Add an item first.')
+  if (!lastPriced?.ready.length) return toast('Add an item first.', { type: 'warn' })
   const { priced } = lastPriced, t = priced.totals, r = rates()
   const text = [`Estimate · Kanaka Jewellers${state.customer ? ` · ${state.customer}` : ''}`, ...priced.lines.map((l) => `${l.name || l.karat}: net ${l.netWt} g @ ${inr(l.rate)} = ${inr(l.taxable)}`), `Taxable ${inr(t.taxable)} + GST ${inr(t.gst)}${t.oldGold ? ` − old gold ${inr(t.oldGold)}` : ''}`, `Payable ${inr(t.payable)}`, `Board ${r.revisedAt}, 22K ${inr(r.k22)}/g`].join('\n')
-  try { await navigator.clipboard.writeText(text); toast('Summary copied.') } catch { toast('Copy is blocked by the browser.') }
+  try { await navigator.clipboard.writeText(text); toast('Summary copied to clipboard.', { type: 'success' }) } catch { toast('Your browser blocked copying.', { type: 'error' }) }
 })
 
 // ------------------------------------------------------------------ saved estimates
@@ -119,9 +128,9 @@ $('#save').addEventListener('click', async () => {
     const est = await post('estimates', { lines: lastPriced.ready, oldGold: lastPriced.priced.oldGold && { weight: lastPriced.priced.oldGold.weight, fineness: lastPriced.priced.oldGold.fineness, deductionPct: lastPriced.priced.oldGold.deductionPct }, discount: num(state.discount), customerName: state.customer || null, lockRate: !!locked, rates: locked ?? undefined })
     const keep = { ...est, formState: JSON.parse(JSON.stringify(state)) }
     localStorage.setItem(KEY, JSON.stringify([keep, ...saved()].slice(0, 8)))
-    drawSaved(); toast(`Saved ${est.id}. The API re-priced it to ${inr(est.totals.payable)}.`)
+    drawSaved(); toast(`Saved ${est.id} at ${inr(est.totals.payable)}.`, { type: 'success' })
   } catch (e) {
-    toast(e instanceof ApiError && e.details ? `Not saved: ${e.details.map((d) => d.message).join(' ')}` : `Not saved: ${e.message}`)
+    toast(e instanceof ApiError && e.details ? `Not saved: ${e.details.map((d) => d.message).join(' ')}` : `Not saved: ${e.message}`, { type: 'error' })
   } finally { $('#save').disabled = false }
 })
 $('#saved').addEventListener('click', (e) => { const b = e.target.closest('[data-load]'); if (!b) return; const s = saved()[+b.dataset.load]; if (!s?.formState) return; state = s.formState; renderLines(); $('#og-wt').value = state.oldGold.weight; $('#og-fine').value = state.oldGold.fineness; $('#og-ded').value = state.oldGold.deductionPct; $('#discount').value = state.discount; $('#cust').value = state.customer; compute(); scrollTo({ top: 0, behavior: 'smooth' }) })

@@ -1,6 +1,6 @@
 import '../ui.js'
 import { get } from '../api.js'
-import { $, $$, errorBox } from '../ui.js'
+import { $, $$, errorBox, swapFigures } from '../ui.js'
 import { esc, inr, inrShort, g1, grams, int, stamp, statusLabel, dateShort } from '../format.js'
 
 const url = new URLSearchParams(location.search)
@@ -23,7 +23,7 @@ function kpis() {
   $('#stock-title').textContent = 'Stock'
   $('#stock-lede').textContent = `${int(t.pieces)} pieces, ${inrShort(t.tagValue)} at tag value. ${g1(t.goldNetWt)} of gold (${g1(t.fineGold)} fine) valued at the ${data.board.revisedAt} board rate, 22K ${inr(data.board.k22)}/g.${t.aged ? ` ${t.aged} ${t.aged === 1 ? 'piece has' : 'pieces have'} sat for over six months.` : ''}`
   const items = [['Pieces', int(t.pieces), ''], ['Gold on hand', `${int(Math.round(t.goldNetWt))}<small>g</small>`, `${g1(t.fineGold)} fine`], ['Metal value', inrShort(t.metalValue), 'at board rate'], ['Tag value', inrShort(t.tagValue), 'with VA, making, GST'], ['Over 6 months', int(t.aged), 'pieces to push']]
-  $('#stock-kpis').innerHTML = items.map(([l, f, s]) => `<div class="kpi"><div class="kpi-label">${l}</div><span class="kpi-fig figure-num tnum">${f}</span><div class="kpi-delta"><span>${s}</span></div></div>`).join('')
+  swapFigures($('#stock-kpis'), items.map(([l, f, s]) => `<div class="kpi"><div class="kpi-label">${l}</div><span class="kpi-fig figure-num tnum">${f}</span><div class="kpi-delta"><span>${s}</span></div></div>`).join(''), '.kpi-fig')
 }
 let allFacets = null
 function chips() {
