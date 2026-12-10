@@ -1,16 +1,12 @@
-{% set title = '404' %}
+{% set title = 'Not found' %}
 {% extends 'src/layouts/error.html' %}
 {% block content %}
-
 <div class="error-page container">
-    <div class="col-md-8 col-12 offset-md-2">
-        <div class="text-center">
-            
-            <h1 class="error-title">Not Found</h1>
-            <p class='fs-5 text-gray-600'>The page you are looking not found.</p>
-            <a href="index.html" class="btn btn-lg btn-outline-primary mt-3">Go Home</a>
-        </div>
+    <div class="col-md-8 col-12 offset-md-2 text-center">
+        <div class="err-code">404</div>
+        <h1 class="error-title mt-3">That page is not in the case</h1>
+        <p class="fs-5" style="color: var(--t-ink-2)">The link may be old, or the page was never stocked.</p>
+        <a href="index.html" class="btn btn-primary btn-lg mt-3">Back to the counter</a>
     </div>
 </div>
-
 {% endblock %}

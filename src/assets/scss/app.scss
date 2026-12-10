@@ -19,3 +19,9 @@ body .bi::before, [class^=bi-]::before, [class*=" bi-"]::before {
 
 // Mazer CSS
 @import "./mazer";
+
+// Tola: tokens, shell (rail + topbar) and components, layered on Mazer.
+// Written with CSS custom properties so one copy serves both themes.
+@import "./tola/tokens";
+@import "./tola/shell";
+@import "./tola/components";

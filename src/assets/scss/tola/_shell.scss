@@ -212,7 +212,8 @@ a { color: var(--bs-link-color); }
     max-width: 62ch;
     text-wrap: pretty;
   }
-  .page-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  > * { min-width: 0; }
+  .page-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; }
 }
 
 // ---------------------------------------------------------------- footer

@@ -84,7 +84,7 @@
             text-decoration: none;
             color: $sidebar-link-color;
             svg,i {
-                color:#7c8db5;
+                color: var(--t-on-velvet-2);   // Tola: was #7c8db5
             }
             i:before {
                 vertical-align: top;
@@ -108,7 +108,7 @@
                     }
                 }
                 >.sidebar-link {
-                    background-color: $primary;
+                    background-color: rgba(255, 255, 255, .12);   // Tola: was $primary
                     span {
                         color: #fff;
                     }

@@ -6,6 +6,25 @@
   {
     "name": "Dashboard",
     "url": "index.html",
-    "icon": "grid-1x2"
+    "icon": "grid-1x2-fill"
+  },
+  {
+    "name": "Estimator",
+    "url": "estimator.html",
+    "icon": "calculator-fill"
+  },
+  {
+    "name": "Ledger",
+    "isTitle": true
+  },
+  {
+    "name": "Orders",
+    "url": "orders.html",
+    "icon": "receipt"
+  },
+  {
+    "name": "Stock",
+    "url": "stock.html",
+    "icon": "gem"
   }
 ]

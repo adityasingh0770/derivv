@@ -4,8 +4,76 @@
 {% extends 'src/layouts/master.html' %}
 
 {% block content %}
-<div class="page-heading">
-    <h3>Dashboard</h3>
+<div class="page-head">
+    <div>
+        <h1 class="page-title" id="finding">Loading the day's sales…</h1>
+        <p class="page-lede" id="lede">&nbsp;</p>
+    </div>
+    <div class="page-actions">
+        <div class="seg" role="group" aria-label="Date range" id="range-seg">
+            <button type="button" data-range="today" aria-pressed="false">Today</button>
+            <button type="button" data-range="7d" aria-pressed="false">7 days</button>
+            <button type="button" data-range="30d" aria-pressed="true">30 days</button>
+            <button type="button" data-range="90d" aria-pressed="false">90 days</button>
+            <button type="button" data-range="12m" aria-pressed="false">12 months</button>
+        </div>
+    </div>
 </div>
-<div class="page-content"></div>
+
+<section class="rateboard" aria-label="Board rates" id="rateboard">
+    <div class="rb-head"><strong>Board rate</strong><span class="rb-state" data-s="unknown">Loading</span></div>
+    <div class="rate"><div class="rb-label">22K gold <span class="stamp">916</span></div><span class="rb-fig tnum skeleton">00,000</span></div>
+    <div class="rate"><div class="rb-label">24K gold <span class="stamp">999</span></div><span class="rb-fig tnum skeleton">00,000</span></div>
+    <div class="rate"><div class="rb-label">18K gold <span class="stamp">750</span></div><span class="rb-fig tnum skeleton">0,000</span></div>
+    <div class="rate"><div class="rb-label">Silver <span class="stamp">999</span></div><span class="rb-fig tnum skeleton">0,00,000</span></div>
+</section>
+
+<section class="kpis mt-3" aria-label="Key figures" id="kpis"></section>
+
+<div class="grid-2-1 mt-3">
+    <section class="panel" aria-labelledby="sales-h">
+        <div class="panel-head"><h2 class="panel-title" id="sales-h">Sales over time</h2><p class="panel-note" id="sales-note"></p></div>
+        <div class="fig-box" id="sales-chart"></div>
+    </section>
+    <section class="panel" aria-labelledby="mix-h">
+        <div class="panel-head"><h2 class="panel-title" id="mix-h">What sold</h2><p class="panel-note">Share of jewellery value</p></div>
+        <ul class="bars" id="category-mix"></ul>
+        <h3 class="panel-title mt-4 mb-2" style="font-size:.9375rem">By purity</h3>
+        <div id="karat-mix"></div>
+    </section>
+</div>
+
+<div class="grid-2-1 mt-3">
+    <section class="panel" aria-labelledby="rate-h">
+        <div class="panel-head"><h2 class="panel-title" id="rate-h">22K board rate</h2><p class="panel-note" id="rate-note"></p></div>
+        <div class="fig-box" id="rate-chart" style="min-height:240px"></div>
+    </section>
+    <section class="panel" aria-labelledby="pay-h">
+        <div class="panel-head"><h2 class="panel-title" id="pay-h">How customers paid</h2><p class="panel-note">Value by mode</p></div>
+        <ul class="bars" id="payment-mix"></ul>
+        <h3 class="panel-title mt-4 mb-3" style="font-size:.9375rem">Sales team</h3>
+        <ul class="list-plain" id="staff"></ul>
+    </section>
+</div>
+
+<div class="grid-2-1 mt-3">
+    <section class="panel" aria-labelledby="open-h">
+        <div class="panel-head"><h2 class="panel-title" id="open-h">Custom orders in progress</h2><a href="orders.html?channel=custom" class="panel-note">All custom orders</a></div>
+        <div class="tbl-wrap"><table class="tbl" id="open-orders"><thead><tr><th>Order</th><th>Client</th><th>Item</th><th class="num">Due</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="panel" aria-labelledby="k-h">
+        <div class="panel-head"><h2 class="panel-title" id="k-h">Gold out with karigars</h2><p class="panel-note" id="k-note"></p></div>
+        <div id="karigars"></div>
+    </section>
+</div>
+
+<section class="panel mt-3" aria-labelledby="low-h" id="low-panel" hidden>
+    <div class="panel-head"><h2 class="panel-title" id="low-h">Running low</h2><a href="stock.html" class="panel-note">Open stock</a></div>
+    <ul class="bars" id="low-stock"></ul>
+</section>
+{% endblock %}
+
+{% block js %}
+<script src="assets/extensions/apexcharts/apexcharts.min.js"></script>
+<script type="module" src="assets/js/tola/pages/page-dashboard.js"></script>
 {% endblock %}
