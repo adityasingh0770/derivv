@@ -1,6 +1,6 @@
 import '../ui.js'
 import { get } from '../api.js'
-import { $, $$, errorBox } from '../ui.js'
+import { $, $$, errorBox, skeletonBlock } from '../ui.js'
 import { esc, inr, inr2, inrShort, g1, grams, int, dayTime, dateShort, statusLabel, debounce, stamp, dateLong, timeOf } from '../format.js'
 import { renderSlip } from '../slip.js'
 
@@ -57,7 +57,7 @@ let canvas
 async function openOrder(id) {
   canvas ??= new window.bootstrap.Offcanvas($('#detail'))
   $('#detail-title').textContent = id
-  $('#detail-body').innerHTML = '<div class="state-box">Loading…</div>'
+  $('#detail-body').innerHTML = skeletonBlock()
   canvas.show()
   try {
     const o = await get(`orders/${encodeURIComponent(id)}`)

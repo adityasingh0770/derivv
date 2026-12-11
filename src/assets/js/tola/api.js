@@ -8,7 +8,8 @@
  * It tries REST first. Network errors, timeouts, 404s without a JSON body and
  * 5xx responses fall back to data.json; a JSON error body (a 400 for a bad
  * range, a 422 for an invalid estimate) is a real answer and is thrown.
- * The page shows which source answered (the chip in the top bar).
+ * Every call is counted while in flight so the shell can show a progress bar;
+ * background polls pass { quiet: true } to stay out of that count.
  */
 import { createDatasetCache } from './core/dataset.js'
 import * as Q from './core/queries.js'
@@ -20,6 +21,11 @@ let forceJson = new URLSearchParams(location.search).get('source') === 'json'
 export const getSource = () => (forceJson ? 'json' : source)
 export const onSource = (fn) => { listeners.add(fn); fn(getSource()); return () => listeners.delete(fn) }
 const setSource = (s) => { if (s !== source) { source = s; listeners.forEach((f) => f(getSource())) } }
+
+const busyListeners = new Set()
+let busy = 0
+export const onBusy = (fn) => { busyListeners.add(fn); return () => busyListeners.delete(fn) }
+const setBusy = (d) => { busy += d; busyListeners.forEach((f) => f(busy)) }
 
 export class ApiError extends Error {
   constructor(status, body) { super(body?.message ?? `Request failed (${status})`); this.status = status; this.code = body?.error; this.details = body?.details }
@@ -66,17 +72,22 @@ async function viaRest(name, query, body) {
   }
 }
 
-async function call(name, query = {}, body) {
-  if (!forceJson) {
-    const r = await viaRest(name, query, body)
-    if (r.ok) { setSource('api'); return r.data }
+async function call(name, query = {}, body, quiet = false) {
+  if (!quiet) setBusy(1)
+  try {
+    if (!forceJson) {
+      const r = await viaRest(name, query, body)
+      if (r.ok) { setSource('api'); return r.data }
+    }
+    const data = await viaJson(name, query, body)
+    setSource('json')
+    return data
+  } finally {
+    if (!quiet) setBusy(-1)
   }
-  const data = await viaJson(name, query, body)
-  setSource('json')
-  return data
 }
 
-export const get = (name, query) => call(name, query)
+export const get = (name, query = {}, opts = {}) => call(name, query, undefined, opts.quiet)
 export const post = (name, body) => call(name, {}, body)
 export const useJsonOnly = (v) => { forceJson = v; listeners.forEach((f) => f(getSource())) }
 export const retryApi = async () => { forceJson = false; source = 'unknown'; await call('rates'); return getSource() }

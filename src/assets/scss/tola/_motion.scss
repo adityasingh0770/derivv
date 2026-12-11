@@ -66,16 +66,6 @@ $spring: cubic-bezier(.3, 1.35, .45, 1);
   transition: background-color .4s ease, color .4s ease, border-color .4s ease, fill .4s ease, stroke .4s ease !important;
 }
 
-// ---------------------------------------------------------------- loading placeholders
-.fig-box:empty, .bars:empty, .list-plain:empty, #karigars:empty, #karat-mix:empty {
-  background: linear-gradient(90deg, var(--t-sunk), var(--t-hover), var(--t-sunk));
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
-  border-radius: 8px;
-}
-.bars:empty, .list-plain:empty, #karigars:empty { min-height: 150px; }
-#karat-mix:empty { min-height: 24px; }
-.is-loading { transition: opacity .2s ease; }
 
 // ---------------------------------------------------------------- drawers and search
 .offcanvas { --bs-offcanvas-transition: transform .38s cubic-bezier(.2, .8, .2, 1); }
@@ -197,9 +187,128 @@ html.vt-theme::view-transition-old(root), html.vt-theme::view-transition-new(roo
 .panel-note[href] { background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size .25s ease, color .2s; text-decoration: none; }
 .panel-note[href]:hover { background-size: 100% 1px; }
 
+// ---------------------------------------------------------------- intro screen (first visit per session)
+.splash {
+  position: fixed; inset: 0; z-index: 3000;
+  display: grid; place-items: center;
+  background: var(--t-bg);
+  transition: opacity .55s ease, visibility 0s .55s;
+  animation: t-splash-failsafe .01s 4.5s forwards;
+}
+.splash::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(420px 320px at 50% 46%, color-mix(in srgb, var(--t-gold) 14%, transparent), transparent 70%);
+  animation: t-glow 2.4s ease-in-out infinite;
+}
+.splash-inner {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  transition: transform .55s cubic-bezier(.3, .7, .4, 1), filter .55s ease;
+  animation: t-splash-in .6s cubic-bezier(.3, 1.3, .45, 1) both;
+}
+.splash .brand-mark { width: 64px; height: 64px; filter: drop-shadow(0 10px 22px rgba(168, 122, 29, .35)); }
+.splash .brand-mark .bm-beam { animation: t-swing 1.7s ease-in-out infinite; }
+.splash-word { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.02em; color: var(--t-ink); animation: t-rise .5s .15s var(--t-ease) both; }
+.splash-track {
+  position: relative; width: 132px; height: 3px; border-radius: 3px; overflow: hidden;
+  background: color-mix(in srgb, var(--t-gold) 18%, var(--t-line));
+  animation: t-fade .4s .3s ease both;
+  i { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; border-radius: 3px; background: linear-gradient(90deg, transparent, #D6A13E, #F2CF7A, #D6A13E, transparent); animation: t-indeterminate 1.15s cubic-bezier(.45, 0, .55, 1) infinite; }
+}
+.splash.is-out { opacity: 0; visibility: hidden; }
+.splash.is-out .splash-inner { transform: scale(1.12); filter: blur(6px); }
+@keyframes t-swing { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+@keyframes t-glow { 0%, 100% { opacity: .6; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes t-splash-in { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+@keyframes t-indeterminate { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+@keyframes t-splash-failsafe { to { opacity: 0; visibility: hidden; } }
+// the page waits behind the intro, then plays its entrance
+.is-intro #app *, .is-intro .tabbar * { animation-play-state: paused !important; }
+
+// ---------------------------------------------------------------- progress bar
+.t-progress {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 2100; height: 3px;
+  pointer-events: none; opacity: 0;
+  transition: opacity .35s ease .15s;
+  i {
+    display: block; height: 100%; width: 0;
+    background: linear-gradient(90deg, #B8862A, #F2CF7A 60%, #D6A13E);
+    box-shadow: 0 0 10px rgba(214, 161, 62, .7), 0 0 3px rgba(214, 161, 62, .9);
+    border-radius: 0 3px 3px 0;
+  }
+  &.is-on { opacity: 1; transition: opacity .1s; }
+  &.is-on i { width: 82%; transition: width 6s cubic-bezier(.08, .75, .2, 1); }
+  &.is-done i { width: 100%; transition: width .22s ease; }
+  &.is-done { opacity: 0; transition: opacity .3s ease .2s; }
+}
+
+// ---------------------------------------------------------------- skeletons
+.skeleton {
+  display: inline-block;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--t-line) 55%, var(--t-sunk)) 30%, color-mix(in srgb, var(--t-surface) 75%, var(--t-hover)) 50%, color-mix(in srgb, var(--t-line) 55%, var(--t-sunk)) 70%);
+  background-size: 250% 100%;
+  animation: t-sheen 1.5s ease-in-out infinite;
+}
+@keyframes t-sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.sk-line { display: block; height: 10px; border-radius: 5px; }
+.sk-chip { display: inline-block; flex: none; height: 32px; border-radius: 16px; }
+.sk-row { display: grid; gap: 8px; padding: 9px 0; .sk-line { height: 9px; } .sk-track { display: block; height: 6px; border-radius: 3px; } }
+.sk-tr td { padding-top: 15px !important; padding-bottom: 15px !important; }
+.sk-tr .sk-line { height: 9px; }
+.sk-block { display: grid; gap: 12px; padding: 4px 0; .sk-title { height: 18px; width: 45%; border-radius: 6px; margin-bottom: 6px; } .sk-card { height: 180px; border-radius: 10px; margin-top: 10px; } }
+
+// chart placeholders: bars breathe in sequence, the rate line draws itself
+.sk-chart {
+  display: flex; align-items: flex-end; gap: 6px;
+  height: 260px; padding: 12px 6px 26px;
+  background: repeating-linear-gradient(to top, transparent 0 51px, var(--t-line) 51px 52px);
+  i {
+    flex: 1; height: var(--h); border-radius: 4px 4px 0 0;
+    background: linear-gradient(to top, var(--t-sunk), color-mix(in srgb, var(--t-accent) 10%, var(--t-sunk)));
+    transform-origin: bottom;
+    animation: t-breathe 1.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+}
+@keyframes t-breathe { 0%, 100% { transform: scaleY(.55); opacity: .55; } 50% { transform: scaleY(1); opacity: 1; } }
+.sk-wave {
+  height: 210px; padding: 10px 0 24px;
+  svg { width: 100%; height: 100%; overflow: visible; }
+  path { fill: color-mix(in srgb, var(--t-accent) 7%, transparent); }
+  .sk-wave-line { fill: none; stroke: color-mix(in srgb, var(--t-accent) 35%, var(--t-line)); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 420; stroke-dashoffset: 420; animation: t-draw 1.8s ease-in-out infinite; }
+}
+@keyframes t-draw { 0% { stroke-dashoffset: 420; } 60%, 100% { stroke-dashoffset: 0; } }
+@media (max-width: 575.98px) { .sk-chart { height: 200px; gap: 4px; } .sk-wave { height: 170px; } }
+
+// ---------------------------------------------------------------- busy states
+main.is-loading { opacity: 1; pointer-events: auto; }
+main.is-loading .kpis, main.is-loading .panel, .is-loading:not(main) { opacity: .5; filter: saturate(.6); pointer-events: none; }
+main .kpis, main .panel, #orders-wrap, #stock-mount { transition: opacity .3s ease, filter .3s ease, border-color .25s; }
+.btn.is-busy { position: relative; color: transparent !important; pointer-events: none; }
+.btn.is-busy::after {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px;
+  border: 2px solid currentColor; border-color: var(--t-sel-ink) transparent var(--t-sel-ink) transparent; border-radius: 50%;
+  animation: t-spin .7s linear infinite;
+}
+@keyframes t-spin { to { transform: rotate(360deg); } }
+
+// ---------------------------------------------------------------- smoother on touch and desk
+html { scroll-behavior: smooth; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+a, button, .chip, .seg button, tr.clickable { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.topbar { transition: box-shadow .25s ease, background-color .25s ease; }
+.topbar.is-scrolled { box-shadow: 0 8px 24px -18px rgba(28, 27, 25, .45); }
+.offcanvas-body, .palette-list { overscroll-behavior: contain; }
+tr.clickable { transition: background-color .15s; }
+tr.clickable:active td { background: var(--t-hover); }
+@media (hover: none) { .tabbar a:active .tab-ind, .tabbar a:active i { transform: scale(.9); } }
+.tabbar a .tab-ind { transition: transform .2s ease; }
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .rv { opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+  .skeleton, .sk-chart i, .sk-wave-line { animation-duration: 3s; }
   // keep the countdown working so toasts still close on their own
   .t-toast .t-toast-bar { animation-duration: var(--d, 3600ms) !important; }
 }

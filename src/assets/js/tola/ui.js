@@ -1,5 +1,5 @@
 import { esc } from './format.js'
-import { get } from './api.js'
+import { get, onBusy } from './api.js'
 import { debounce } from './format.js'
 
 export const $ = (sel, root = document) => root.querySelector(sel)
@@ -9,6 +9,78 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
 export const isNarrow = () => matchMedia('(max-width: 575.98px)').matches
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// ------------------------------------------------------------- intro screen
+// Shown once per browser session (markup and the decision live in master.html).
+// It stays until the page's first data has arrived, at least ~1 s so the
+// animation reads, at most 3 s. Count-ups, bars and charts wait for it.
+let introResolve
+export const introDone = new Promise((resolve) => { introResolve = resolve })
+function initIntro() {
+  const sp = document.getElementById('splash')
+  if (!sp) { introResolve(); return }
+  const t0 = performance.now()
+  let ended = false, seen = false, idleT
+  const end = () => {
+    if (ended) return
+    ended = true
+    setTimeout(() => {
+      sp.classList.add('is-out')
+      document.documentElement.classList.remove('is-intro')
+      introResolve()
+      setTimeout(() => sp.remove(), 800)
+    }, Math.max(0, 1100 - (performance.now() - t0)))
+  }
+  onBusy((n) => {
+    clearTimeout(idleT)
+    if (n > 0) seen = true
+    else if (seen) idleT = setTimeout(end, 120)
+  })
+  addEventListener('load', () => setTimeout(() => { if (!seen) end() }, 400))
+  setTimeout(end, 3000)
+}
+
+// ------------------------------------------------------------- progress bar
+// A thin gold bar at the top of the window while any request is in flight.
+function initProgress() {
+  const bar = document.createElement('div')
+  bar.className = 't-progress'
+  bar.setAttribute('aria-hidden', 'true')
+  bar.innerHTML = '<i></i>'
+  document.body.appendChild(bar)
+  let showT = null, hideT = null
+  onBusy((n) => {
+    if (n > 0) {
+      clearTimeout(hideT)
+      if (bar.classList.contains('is-done')) bar.classList.remove('is-on', 'is-done')
+      if (!bar.classList.contains('is-on') && !showT) {
+        showT = setTimeout(() => { showT = null; void bar.offsetWidth; bar.classList.add('is-on') }, 120)
+      }
+    } else {
+      clearTimeout(showT); showT = null
+      if (bar.classList.contains('is-on')) {
+        bar.classList.add('is-done')
+        hideT = setTimeout(() => bar.classList.remove('is-on', 'is-done'), 500)
+      }
+    }
+  })
+}
+
+// ------------------------------------------------------------- top bar lifts once the page scrolls
+function initTopbar() {
+  const tb = document.querySelector('.topbar')
+  if (!tb) return
+  const on = () => tb.classList.toggle('is-scrolled', scrollY > 4)
+  on()
+  addEventListener('scroll', on, { passive: true })
+}
+
+/** Placeholder lines for a drawer or panel while its data loads. */
+export function skeletonBlock(rows = 6) {
+  const widths = [62, 88, 74, 92, 55, 80, 68, 85]
+  return `<div class="sk-block" aria-busy="true" aria-label="Loading"><span class="skeleton sk-title"></span>${Array.from({ length: rows }, (_, i) => `<span class="skeleton sk-line" style="width:${widths[i % widths.length]}%"></span>`).join('')}<span class="skeleton sk-card"></span></div>`
+}
+
 
 // ------------------------------------------------------------- toasts
 // Slide in, show a countdown bar, pause on hover, close on click or swipe.
@@ -94,13 +166,13 @@ export function swapFigures(el, html, sel = '.figure-num, .rb-fig') {
     const from = first ? 0 : before[i]
     if (from === undefined || from === p.value) return
     if (!first) { f.classList.remove('flash-up', 'flash-down'); void f.offsetWidth; f.classList.add(p.value > from ? 'flash-up' : 'flash-down') }
-    tween(node, from, p.value, p.fmt, first ? 800 : 500)
+    if (first) { node.nodeValue = p.fmt(0); introDone.then(() => tween(node, 0, p.value, p.fmt, 900)) } else tween(node, from, p.value, p.fmt, 500)
   })
 }
 
 /** Grow `.bar-fill[data-w]` bars from zero on the next frame. */
 export function growBars(root = document) {
-  requestAnimationFrame(() => requestAnimationFrame(() => $$('.bar-fill[data-w]', root).forEach((b) => { b.style.width = `${b.dataset.w}%` })))
+  introDone.then(() => requestAnimationFrame(() => requestAnimationFrame(() => $$('.bar-fill[data-w]', root).forEach((b) => { b.style.width = `${b.dataset.w}%` }))))
 }
 
 // ------------------------------------------------------------- segmented controls: sliding thumb
@@ -248,6 +320,9 @@ function initReveal() {
   })
 }
 
+initIntro()
+initProgress()
+initTopbar()
 initShell()
 initPalette()
 initSegs()

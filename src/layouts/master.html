@@ -16,6 +16,14 @@
 
 <body>
     <script src="assets/static/js/initTheme.js"></script>
+    <div class="splash" id="splash" aria-hidden="true">
+        <div class="splash-inner">
+            {% set markId = "tola-g-splash" %}{% include "src/partials/brand-mark.html" %}
+            <div class="splash-word">Tola</div>
+            <div class="splash-track"><i></i></div>
+        </div>
+    </div>
+    <script>(function () { var s = document.getElementById('splash'), r = document.documentElement; try { if (sessionStorage.getItem('tola.intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) { s.remove(); return } sessionStorage.setItem('tola.intro', '1') } catch (e) { s.remove(); return } r.classList.add('is-intro'); setTimeout(function () { r.classList.remove('is-intro') }, 4500) })()</script>
     <a class="visually-hidden-focusable" href="#content">Skip to content</a>
     <div id="app">
         <div id="sidebar">

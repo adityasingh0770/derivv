@@ -1,6 +1,6 @@
 import '../ui.js'
 import { get } from '../api.js'
-import { $, $$, errorBox, tokens, isNarrow, swapFigures, growBars } from '../ui.js'
+import { $, $$, errorBox, tokens, isNarrow, swapFigures, growBars, introDone } from '../ui.js'
 import { esc, inr, inrShort, int, g1, signed, arrow, keyLabel, monthLabel, dateShort, statusLabel } from '../format.js'
 
 const RANGE_NAME = { today: 'today', '7d': 'the last 7 days', '30d': 'the last 30 days', '90d': 'the last 90 days', '12m': 'the last 12 months' }
@@ -13,9 +13,9 @@ let salesChart = null, rateChart = null
 // ------------------------------------------------------------------ rate board
 const RATES = [['k22', '22K gold', '916', 'g'], ['k24', '24K gold', '999', 'g'], ['k18', '18K gold', '750', 'g'], ['silverKg', 'Silver', '999', 'kg']]
 const SESSION = { open: 'Market open', pre_open: 'Opens 09:30', closed: 'Closed for the day' }
-async function loadRates() {
+async function loadRates(quiet = false) {
   try {
-    const r = await get('rates')
+    const r = await get('rates', {}, { quiet })
     const cells = $$('#rateboard .rate')
     RATES.forEach(([key, label, fine, unit], i) => {
       const ch = r.change[key]
@@ -68,6 +68,7 @@ function salesChartRender(d) {
     tooltip: { theme: document.documentElement.dataset.bsTheme === 'dark' ? 'dark' : 'light', y: { formatter: (v) => inr(v) }, custom: ({ dataPointIndex: i }) => { const b = d.series[i]; return `<div class="px-3 py-2" style="font-size:13px"><div style="color:${t.ink2}">${label(b)}${b.partial ? ' (so far)' : ''}</div><div style="font-size:15px;font-weight:600">${inr(b.sales)}</div><div style="color:${t.ink2}">${b.orders} bills · ${g1(b.goldGrams)} gold${b.events?.length ? `<br>${esc(b.events.join(', '))}` : ''}</div></div>` } },
     states: { hover: { filter: { type: 'lighten', value: 0.08 } } },
   }
+  $('#sales-chart .sk-chart')?.remove()
   salesChart?.destroy()
   salesChart = new window.ApexCharts($('#sales-chart'), opts)
   salesChart.render()
@@ -96,6 +97,7 @@ function rateChartRender(d) {
     yaxis: { min: Math.floor((lo - pad) / 50) * 50, max: Math.ceil((hi + pad) / 50) * 50, tickAmount: 4, labels: { formatter: (v) => int(v), style: { fontSize: '11px' } } },
     tooltip: { theme: document.documentElement.dataset.bsTheme === 'dark' ? 'dark' : 'light', y: { formatter: (v) => `₹${int(v)}/g` } },
   }
+  $('#rate-chart .sk-wave')?.remove()
   rateChart?.destroy()
   rateChart = new window.ApexCharts($('#rate-chart'), opts)
   rateChart.render()
@@ -133,7 +135,8 @@ async function load() {
   try {
     last = await get('dashboard', { range })
     kpis(last); lists(last); growBars()
-    salesChartRender(last); rateChartRender(last)
+    const data = last
+    introDone.then(() => { if (data === last) { salesChartRender(data); rateChartRender(data) } })
   } catch (e) {
     errorBox($('#kpis'), e, load)
   } finally {
@@ -149,4 +152,4 @@ $('#range-seg').addEventListener('click', (e) => {
 new MutationObserver(() => { if (last) { salesChartRender(last); rateChartRender(last) } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] })
 load()
 loadRates()
-setInterval(loadRates, 20000)
+setInterval(() => loadRates(true), 20000)

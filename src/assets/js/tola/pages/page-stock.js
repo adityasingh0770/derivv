@@ -1,6 +1,6 @@
 import '../ui.js'
 import { get } from '../api.js'
-import { $, $$, errorBox, swapFigures } from '../ui.js'
+import { $, $$, errorBox, swapFigures, skeletonBlock } from '../ui.js'
 import { esc, inr, inrShort, g1, grams, int, stamp, statusLabel, dateShort } from '../format.js'
 
 const url = new URLSearchParams(location.search)
@@ -51,7 +51,7 @@ $('#stock-mount').addEventListener('click', (e) => { const b = e.target.closest(
 
 async function openItem(sku) {
   canvas ??= new window.bootstrap.Offcanvas($('#detail'))
-  $('#detail-title').textContent = sku; $('#detail-body').innerHTML = '<div class="state-box">Loading…</div>'; canvas.show()
+  $('#detail-title').textContent = sku; $('#detail-body').innerHTML = skeletonBlock(); canvas.show()
   try {
     const i = await get(`inventory/${encodeURIComponent(sku)}`)
     $('#detail-body').innerHTML = `<h3 class="h4 mb-1">${esc(i.name)}</h3><p class="text-ink-2">${esc(i.categoryLabel)}${i.stoneDesc ? ` · ${esc(i.stoneDesc)}` : ''}</p>

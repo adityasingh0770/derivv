@@ -124,6 +124,7 @@ function drawSaved() {
 $('#save').addEventListener('click', async () => {
   if (!lastPriced?.ready.length) return
   $('#save').disabled = true
+  $('#save').classList.add('is-busy')
   try {
     const est = await post('estimates', { lines: lastPriced.ready, oldGold: lastPriced.priced.oldGold && { weight: lastPriced.priced.oldGold.weight, fineness: lastPriced.priced.oldGold.fineness, deductionPct: lastPriced.priced.oldGold.deductionPct }, discount: num(state.discount), customerName: state.customer || null, lockRate: !!locked, rates: locked ?? undefined })
     const keep = { ...est, formState: JSON.parse(JSON.stringify(state)) }
@@ -131,12 +132,12 @@ $('#save').addEventListener('click', async () => {
     drawSaved(); toast(`Saved ${est.id} at ${inr(est.totals.payable)}.`, { type: 'success' })
   } catch (e) {
     toast(e instanceof ApiError && e.details ? `Not saved: ${e.details.map((d) => d.message).join(' ')}` : `Not saved: ${e.message}`, { type: 'error' })
-  } finally { $('#save').disabled = false }
+  } finally { $('#save').disabled = false; $('#save').classList.remove('is-busy') }
 })
 $('#saved').addEventListener('click', (e) => { const b = e.target.closest('[data-load]'); if (!b) return; const s = saved()[+b.dataset.load]; if (!s?.formState) return; state = s.formState; renderLines(); $('#og-wt').value = state.oldGold.weight; $('#og-fine').value = state.oldGold.fineness; $('#og-ded').value = state.oldGold.deductionPct; $('#discount').value = state.discount; $('#cust').value = state.customer; compute(); scrollTo({ top: 0, behavior: 'smooth' }) })
 
 // ------------------------------------------------------------------ boot
-async function loadRates() { try { const r = await get('rates'); board = { ...r.board, date: undefined }; if (!locked) compute() } catch { /* keep last board */ } }
+async function loadRates(quiet = false) { try { const r = await get('rates', {}, { quiet }); board = { ...r.board, date: undefined }; if (!locked) compute() } catch { /* keep last board */ } }
 renderLines(); drawSaved()
 loadRates().then(() => compute())
-setInterval(loadRates, 30000)
+setInterval(() => loadRates(true), 30000)
