@@ -1,7 +1,7 @@
 # Tola: a jewellery back office built on Mazer
 
 **Live:** https://derivv-navy.vercel.app  ·  **API index:** https://derivv-navy.vercel.app/api  ·  **Health:** https://derivv-navy.vercel.app/api/health
-**Repo:** https://github.com/adityasingh0770/derivv, built on [zuramai/mazer](https://github.com/zuramai/mazer) (MIT), the Bootstrap 5 admin template. Mazer's full upstream commit history is kept, so every change on top of it is visible in `git log`.
+**Fork:** https://github.com/adityasingh0770/mazer, a GitHub fork of [zuramai/mazer](https://github.com/zuramai/mazer) (MIT), the Bootstrap 5 admin template. My commits sit on top of Mazer's history, so `git log` shows every change. The same code is also in https://github.com/adityasingh0770/derivv, which the Vercel deployment builds from.
 
 This is my answer to the front-end skill assessment: take Mazer, adapt its UI and structure, and bind the components to external data (a `data.json` file and a REST API). The brief did not ship a layout or a data file, so I chose a domain and generated the data.
 
@@ -42,8 +42,8 @@ Light and dark themes. On phones the sidebar becomes a bottom tab bar, tables dr
 ## Setup
 
 ```bash
-git clone https://github.com/adityasingh0770/derivv.git
-cd derivv
+git clone https://github.com/adityasingh0770/mazer.git
+cd mazer
 yarn install        # use yarn: the repo ships yarn.lock
 yarn dev            # http://localhost:5173, API included at /api
 yarn build          # static site in dist/
